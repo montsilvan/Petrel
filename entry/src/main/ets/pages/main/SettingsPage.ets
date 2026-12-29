@@ -49,7 +49,6 @@ import { readableContentWidth } from '../../util/contentWidth';
 import { registerStack, unregisterStack, NavStackLike } from '../../util/navStacks';
 import { navigateToSetting, navigateToSettingInChat } from '../../util/settingsNav';
 import { splitContentMinWidth, splitNavMaxWidth, splitNavMinWidth } from '../../util/splitMetrics';
-import { SHEET_LIFECYCLE_MODIFIER } from '../../util/navSheetLifecycle';
 import { SplitPlaceholderHolder } from '../../util/splitPlaceholderHolder';
 import { KEY_APP_DARK } from '../../util/theme';
 import {
@@ -1561,7 +1560,7 @@ export struct SettingsPage {
         })
         // 关掉全模态联动：默认 true 时，bindSheet 一拉起就会触发栈顶
         // HdsNavDestination 的 onHidden。取值与聊天页签一致，两个页签没有理由不同。
-        .attributeModifier(SHEET_LIFECYCLE_MODIFIER)
+        .enableVisibilityLifecycleWithContentCover(false)
         .bindToScrollable([])
         .width('100%')
         .height('100%');

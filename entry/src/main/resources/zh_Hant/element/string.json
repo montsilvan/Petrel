@@ -3657,10 +3657,6 @@
       "value": "請先開啟系統定位"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "背景持續執行需要 API 21 或更新版本"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "保持運算工作"
     },

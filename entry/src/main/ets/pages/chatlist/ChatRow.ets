@@ -83,7 +83,7 @@ export const CHAT_ROW_VERTICAL_GUTTER: number = CHAT_SWIPE_VERTICAL_GUTTER_VP;
 
 // Reused across list rows. Every chat row is the same shape, so there is no
 // reuseId to split: one pool serves the whole list.
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct ChatRow {
   // Homepage shares one surface; standalone archive retains individual cards.

@@ -60,7 +60,7 @@ function eventItemKey(item: ChatEventItem, actorName: string, actorAvatar: strin
   return `${item.id}_${actorName}_${actorAvatar}_${item.summary}_${item.beforeText}_${item.afterText}`;
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct EventLogRow {
   @StorageProp(KEY_APP_DARK) private appDark: boolean = false;

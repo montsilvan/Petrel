@@ -1,4 +1,4 @@
-import { appIconArtNoBackground, initialIconName, resolveIconName } from '../../util/appIconArt';
+import { appIconArtNoBackground, resolveIconName } from '../../util/appIconArt';
 
 // 转圈延后多久才出现。
 //
@@ -46,18 +46,11 @@ export struct StartupSplash {
   private disposed: boolean = false;
 
   aboutToAppear(): void {
-    const name: string | undefined = initialIconName();
-    // undefined 只出现在 26 及以上：等系统回答再画。低版本上第一帧就是默认那张，
-    // 不必再问——那个接口本来就不存在。
-    if (name === undefined) {
-      resolveIconName().then((resolved: string): void => {
-        if (!this.disposed) {
-          this.applyArt(appIconArtNoBackground(resolved));
-        }
-      });
-    } else {
-      this.applyArt(appIconArtNoBackground(name));
-    }
+    resolveIconName().then((resolved: string): void => {
+      if (!this.disposed) {
+        this.applyArt(appIconArtNoBackground(resolved));
+      }
+    });
     this.spinnerTimer = setTimeout((): void => {
       this.spinnerTimer = -1;
       this.showSpinner = true;

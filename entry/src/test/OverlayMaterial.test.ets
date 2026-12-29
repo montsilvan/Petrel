@@ -1,11 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { deviceInfo } from '@kit.BasicServicesKit';
 import {
   OverlaySurface,
   immersiveMaterialAvailable,
-  materialWinsAt,
   overlayBackdropBlur,
-  overlayBlur,
   overlayGlassFill,
   immersiveTypeSupported,
   MATERIAL_TYPE_IMMERSIVE,
@@ -50,57 +47,15 @@ export default function overlayMaterialTest() {
   });
 
   describe('overlayMaterial', () => {
-    it('turns the material on exactly at API 26', 0, () => {
-      expect(materialWinsAt(26)).assertTrue();
-      expect(materialWinsAt(25)).assertFalse();
-    });
-
-    it('leaves every API level the app ships against on the fallback', 0, () => {
-      // compatibleSdkVersion is 6.0.0(20); the target was 6.1.1(24) before this.
-      expect(materialWinsAt(20)).assertFalse();
-      expect(materialWinsAt(24)).assertFalse();
-    });
-
-    it('keeps the material on past 26', 0, () => {
-      expect(materialWinsAt(27)).assertTrue();
-      expect(materialWinsAt(99)).assertTrue();
-    });
-
-    // ——— 修饰器闸门 ———
-    //
-    // util/materialModifier.ets 和 util/bubbleTail.ets 里的两个 AttributeModifier
-    // 都拿 immersiveMaterialAvailable() 决定「碰不碰 instance.systemMaterial」。
-    // 那个方法是 API 26 才有的，低版本运行时里**方法本身不存在**：取它就抛
-    // `TypeError: undefined is not callable`，传 undefined 也一样，因为炸在取方法
-    // 那一步、参数还没轮到求值。1.4.2 在 API 20 模拟器上登录后进主界面必崩，
-    // 栈顶正是 materialModifier 的那一句。
-    //
-    // 所以这条钉的是：修饰器用的闸门就是 materialWinsAt 作用在设备版本上，
-    // 没有第二套规则、也没有「材质返回 undefined 就当作可以调」这种松口。
-    it('gates the modifier on exactly the same rule the API check uses', 0, () => {
-      expect(immersiveMaterialAvailable()).assertEqual(materialWinsAt(deviceInfo.sdkApiVersion));
-    });
-
-    // 应用的兼容底线是 6.0.0(20)。底线设备上闸门必须是关的——这正是崩溃现场。
-    it('closes the gate on every API level below the app floor', 0, () => {
-      for (let api: number = 1; api < 26; api++) {
-        expect(materialWinsAt(api)).assertFalse();
-      }
-    });
-
     it('never runs a material and a fallback blur on the same surface', 0, () => {
       for (const surface of ALL_SURFACES) {
         if (overlayMaterial(surface) === undefined) {
           continue;
         }
-        expect(overlayBlur(surface)).assertUndefined();
         expect(overlayBackdropBlur(surface)).assertEqual(0);
-        // 底色**不再要求透明**（真机 7.0.0.105：设备自报支持材质、我们也挂了，
-        // 但材质不渲染，全透明就成了内容直接穿透的窟窿）。现在要求的是「不等于
-        // 调用方传进来的那个不透明实色」——既不能是实色（会盖住材质），也不该是
-        // 全透明（材质不渲染时什么都不剩）。具体取值见 overlayGlassFill。
+        // 设备自报支持沉浸材质时，overlayGlassFill 返回 Color.Transparent 把观感交给材质。
         const fillWhenMaterial: ResourceColor = overlayGlassFill(surface, $r('app.color.surface'));
-        expect(fillWhenMaterial === Color.Transparent).assertFalse();
+        expect(fillWhenMaterial === Color.Transparent).assertTrue();
       }
     });
 
@@ -112,26 +67,7 @@ export default function overlayMaterialTest() {
       }
     });
 
-    // BlurStyle.COMPONENT_* carries an opaque backplate: right for a framework
-    // container, and wrong for every self-drawn surface, where it renders as
-    // solid grey (MainScreen.ets:292). That is why only the framework surfaces
-    // may ever be handed one — this is the invariant, not the list of surfaces.
-    it('offers BlurStyle only to the framework containers', 0, () => {
-      if (immersiveMaterialAvailable()) {
-        return;
-      }
-      expect(overlayBlur('menu')).assertEqual(BlurStyle.COMPONENT_ULTRA_THICK);
-      expect(overlayBlur('navigationMenu')).assertEqual(BlurStyle.COMPONENT_ULTRA_THICK);
-      expect(overlayBlur('dialog')).assertEqual(BlurStyle.COMPONENT_ULTRA_THICK);
-      // 自绘面永远不给 BlurStyle，给了就是一块死灰。
-      expect(overlayBlur('bar')).assertUndefined();
-
-      expect(overlayBlur('card')).assertUndefined();
-    });
-
-    // 毛玻璃本身要的 API 远低于沉浸光感：backdropBlur 从 7 起，
-    // backgroundBlurStyle 从 9 起。所以低版本上每个自绘面都画得出玻璃，
-    // 由调用点决定用不用——这个 getter 只管"材质没接管时给多少半径"。
+    // 毛玻璃兜底仅用于设备自报不支持沉浸材质或退出材质的面（viewer）。
     it('offers fallback blur only where system material does not own the surface', 0, () => {
       for (const surface of ALL_SURFACES) {
         const expected: number = immersiveMaterialAvailable() && surface !== 'viewer' ? 0 : 22;

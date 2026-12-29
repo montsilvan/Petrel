@@ -11,7 +11,7 @@ export function profileContentKey(it: ProfileContentItem): string {
     `${it.downloading ? 1 : 0}_${it.fileId}_${it.filePath}`;
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct ProfileContentRow {
   @Prop item: ProfileContentItem;

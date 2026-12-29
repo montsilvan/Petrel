@@ -3657,10 +3657,6 @@
       "value": "เปิดบริการตำแหน่งของระบบก่อน"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "การทำงานเบื้องหลังต้องใช้ API 21 ขึ้นไป"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "ให้การประมวลผลทำงานต่อ"
     },

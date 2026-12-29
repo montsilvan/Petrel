@@ -182,7 +182,7 @@ export class TargetGridModel {
   }
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct TargetRowCell {
   @ObjectLink target: TargetRowState;

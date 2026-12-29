@@ -149,7 +149,7 @@ function createFixture({ beforePublish = null, interceptRequest = null } = {}) {
         return () => { for (const row of matches) row.paused = paused; };
       }
     },
-    deviceInfo: { sdkApiVersion: 20 }, hideNoticeChat: noop,
+    deviceInfo: { sdkApiVersion: 26 }, hideNoticeChat: noop,
     autosaveEnabled: () => false, cancelClearChatDetailHiding: noop, parkSenderAnimations: noop,
     coordinateChatPageWillHide: noop, getVoicePlayback: () => ({ pauseForBackground: noop }),
     util: { generateRandomUUID: () => 'task-' + (++uuid) }, acquireTransferKeepAlive: () => {
@@ -705,10 +705,23 @@ for (const withTaskId of [true, false]) {
   const pendingStart = deferred();
   let starts = 0, stops = 0, queries = 0;
   f.context.backgroundTaskManager = {
+    ContinuousTaskRequest: class {},
+    BackgroundTaskMode: {
+      MODE_DATA_TRANSFER: 1,
+      MODE_AUDIO_PLAYBACK: 2,
+      MODE_AUDIO_RECORDING: 3,
+      MODE_LOCATION: 4,
+      MODE_VOIP: 8,
+      MODE_TASK_KEEPING: 9
+    },
+    BackgroundTaskSubmode: {
+      SUBMODE_NORMAL_NOTIFICATION: 2,
+      SUBMODE_LIVE_VIEW_NOTIFICATION: 3
+    },
     on(type, cb) { assert.equal(type, 'continuousTaskCancel'); hooks.add(cb); },
     off(type, cb) { assert.equal(type, 'continuousTaskCancel'); hooks.delete(cb); },
-    async startBackgroundRunning(_context, modes) {
-      assert.deepEqual([...modes], ['dataTransfer']);
+    async startBackgroundRunning(_context, request) {
+      assert.deepEqual([...request.backgroundTaskModes], [1]);
       const id = ++starts;
       const record = { continuousTaskId: id, notificationId: 8100 + id };
       records.set(id, record);

@@ -96,16 +96,17 @@ console.log('PASS: typed vs explicit command presentation, no duplicate panel, i
 // Small deltas must accumulate, not disappear; settling must use the final inset.
 let timerId=0;const timers=new Map();
 ctx.setTimeout=fn=>{timers.set(++timerId,fn);return timerId;};ctx.clearTimeout=id=>timers.delete(id);
-run(`class Resize {${['handleViewportHeightChange', 'onViewportResizeFrame', 'clearViewportResizeSettleTimer',
+run(`class Resize {${['handleViewportHeightChange', 'onViewportResizeFrame', 'clearPendingReadingScroll', 'clearViewportResizeSettleTimer',
   'captureImeTail', 'beginComposerResizeIntent', 'canAdjustComposerViewport', 'imeFollowInterrupted', 'restoreComposerReading']
   .map(n=>member('ChatPage',n)).join('\n')}}globalThis.Resize=Resize;`);
-run(`class ResizeTimeline {${['captureComposerResizeAnchor', 'composerResizeRemainder', 'anchorIndexFresh', 'rowBottomVp']
+run(`class ResizeTimeline {${['captureComposerResizeAnchor', 'composerResizeRemainder', 'composerResizeSample', 'anchorIndexFresh', 'rowBottomVp']
   .map(n=>member('ChatTimelineSession',n)).join('\n')}}globalThis.ResizeTimeline=ResizeTimeline;`);
 function resized(atBottom=false) {
   const r=new ctx.Resize(), timeline=new ctx.ResizeTimeline();
   let offset=1000, glued=0;
   Object.assign(r,{timeline, appIsForeground:true, viewportResizeSettleTimer:-1, fullViewportH:800, keyboardH:0,
     imeTailPinned:false, composerResizeReading:false, composerResizeAnchor:null, imeFollowInterruptedUntil:0,
+    pendingReadingScrollBy:0, pendingReadingRowId:0, pendingReadingBottom:0, pendingReadingScrollExpireAt:0,
     pendingJumpId:0, viewerOpen:()=>false, jumpLandingHolding:()=>false, emojiDrawer:{shellHeight:0}});
   Object.assign(timeline,{atBottom, didInitialScroll:true, pageVisible:true, groups:[{head:{id:1}}],
     curEndIdx:0, curStartIdx:0, indexGroupsLen:1, listViewportHeight:800, bindings:{bottomChromeH:()=>76},

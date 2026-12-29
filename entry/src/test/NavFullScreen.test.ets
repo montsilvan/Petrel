@@ -1,18 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
-import {
-  FULL_SCREEN_OVERLAY_API, fullScreenOverlayWinsAt, viewerFullScreenWanted, viewerHidesTitleBar
-} from '../main/ets/util/navFullScreen';
+import { viewerFullScreenWanted, viewerHidesTitleBar } from '../main/ets/util/navFullScreen';
 
 export default function navFullScreenTest() {
   describe('navFullScreen', () => {
-    it('fullScreenOverlay 是 API 26 起，低版本必须挡住——取方法那一步就会抛', 0, (): void => {
-      expect(fullScreenOverlayWinsAt(FULL_SCREEN_OVERLAY_API)).assertTrue();
-      expect(fullScreenOverlayWinsAt(FULL_SCREEN_OVERLAY_API + 1)).assertTrue();
-      expect(fullScreenOverlayWinsAt(FULL_SCREEN_OVERLAY_API - 1)).assertFalse();
-      // 本应用底线
-      expect(fullScreenOverlayWinsAt(20)).assertFalse();
-    });
-
     it('只有「分栏 + 查看器开着」才要盖满窗口（issue #139）', 0, (): void => {
       expect(viewerFullScreenWanted(true, true)).assertTrue();
     });

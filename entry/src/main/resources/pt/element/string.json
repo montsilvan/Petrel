@@ -3657,10 +3657,6 @@
       "value": "Ative primeiro a localização do sistema"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "A atividade em segundo plano requer a API 21 ou posterior"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Manter tarefas de cálculo"
     },

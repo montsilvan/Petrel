@@ -106,7 +106,7 @@ import { stackOf } from '../../util/navStacks';
 import { allocateChatPageReuseScope } from '../../util/rowReuseId';
 import {
   MIN_MESSAGE_ROW_HEIGHT_VP, capReuseBuckets, drainReuseBuckets, getRootMessageReusePool,
-  globalReusePoolAvailable, messageReuseScopePrefix, messageRowViewportRows,
+  messageReuseScopePrefix, messageRowViewportRows,
   restoreReuseBuckets, reuseBucketMaxCount, scheduleEvictMessageReuseScope
 } from '../../util/messageReusePool';
 import { ReplyKeyboard, KeyboardBtn, KB_TEXT, KB_WEB_APP } from '../../store/ReplyKeyboard';
@@ -381,8 +381,8 @@ import { ensureKeyboardAvoidResizeNow } from '../../util/keyboardAvoidRuntime';
 
 // B14 的四个建议控制器经宿主取值器拿 TDLib 客户端（缝的理由见
 // ComposerSuggestionState.ets 文件里 client 取值器上方那段），这里只需要类型。
-// UIUtils 本身从 API 12 起就有；这里用到的 getCustomComponentContext 是 26 起，
-// 调用点在 capMessageReuseBuckets 的版本闸门之后。IReusePool 只是类型。
+// UIUtils 本身从 API 12 起就有；这里用到的 getCustomComponentContext 在底线 API 26.0.0
+// 下始终可用，IReusePool 只是类型。
 // cancelEdit/draftToRestore：commitEdit（留页面）用来把编辑态摊回 idle。
 // ComposerMode/clearReply/enterEdit/enterReply/idleComposer 随 composerMode
 // 七字段状态机整体搬进了 ComposerSession（B9 批），页面不再需要。
@@ -882,11 +882,19 @@ export struct ChatPage {
   // 只在**滚动停下**时跑，不在滚动中或页面退出时跑：赋值 maxCount 会触发框架
   // 的异步清理；滚动中不触发，退出时由宿主销毁整个池。
   //
-  // 低于 API 26 直接返回：UIUtils.getCustomComponentContext 是 API 26 的接口，
-  // 这一句是本页唯一会碰到它的地方，闸门就在函数第一行。
+  // 底线 API 26.0.0 下 UIUtils.getCustomComponentContext 始终可用，
+  // 这一句是本页唯一会碰到它的地方。
   private lastReuseCapMs: number = 0;
   private reuseBucketLastSeen: Map<string, number> = new Map();
   private reusePoolDrainedOnHide: boolean = false;
+  private reuseHideDrainTimer: number = -1;
+
+  private cancelScheduledReuseDrain(): void {
+    if (this.reuseHideDrainTimer !== -1) {
+      clearTimeout(this.reuseHideDrainTimer);
+      this.reuseHideDrainTimer = -1;
+    }
+  }
 
   private resolveMessageReusePool(): IReusePool | undefined {
     return UIUtils.getCustomComponentContext(this).getReusePool() ?? getRootMessageReusePool();
@@ -897,24 +905,36 @@ export struct ChatPage {
   }
 
   private drainMessageReuseBucketsOnHide(): void {
-    if (this.isSplitChatLayout() || !globalReusePoolAvailable()) {
+    if (this.isSplitChatLayout()) {
       return;
     }
-    this.reusePoolDrainedOnHide = true;
-    this.reuseBucketLastSeen.clear();
-    try {
-      const pool: IReusePool | undefined = this.resolveMessageReusePool();
-      if (pool === undefined) {
+    this.cancelScheduledReuseDrain();
+    // 退场/压栈动画期间（~580ms）不把复用桶 maxCount 清零：
+    // Pop 退出时由 aboutToDisappear 取消本定时器，屏上气泡零析构秒进 MainScreenPoolHost 全局池，
+    // 再由 scheduleEvictMessageReuseScope 延迟 220ms 异步释放；
+    // Push 进入群资料等子页时，等 640ms 转场落定后再安静回收栈底离屏缓存桶。
+    this.reuseHideDrainTimer = setTimeout((): void => {
+      this.reuseHideDrainTimer = -1;
+      if (this.pageDisposed || this.timeline.pageVisible || this.isSplitChatLayout()) {
         return;
       }
-      drainReuseBuckets(pool, ReusableMessageBubble, this.reuseScopePrefix());
-    } catch (err) {
-      logW('[ReusePool] drain failed', err);
-    }
+      this.reusePoolDrainedOnHide = true;
+      this.reuseBucketLastSeen.clear();
+      try {
+        const pool: IReusePool | undefined = this.resolveMessageReusePool();
+        if (pool === undefined) {
+          return;
+        }
+        drainReuseBuckets(pool, ReusableMessageBubble, this.reuseScopePrefix());
+      } catch (err) {
+        logW('[ReusePool] drain failed', err);
+      }
+    }, CHAT_DETAIL_HIDING_FALLBACK_MS);
   }
 
   private restoreMessageReuseBucketsOnShow(): void {
-    if (!this.reusePoolDrainedOnHide || !globalReusePoolAvailable()) {
+    this.cancelScheduledReuseDrain();
+    if (!this.reusePoolDrainedOnHide) {
       return;
     }
     this.reusePoolDrainedOnHide = false;
@@ -933,9 +953,6 @@ export struct ChatPage {
   }
 
   private capMessageReuseBuckets(): void {
-    if (!globalReusePoolAvailable()) {
-      return;
-    }
     const now: number = Date.now();
     if (now - this.lastReuseCapMs < REUSE_CAP_MIN_INTERVAL_MS) {
       return;
@@ -1099,8 +1116,12 @@ export struct ChatPage {
   private chromeGlassSeq: number = 0;
 
   private markChromeGlassReady(): void {
+    const wasReady: boolean = this.chromeGlassReady;
     this.chromeGlassReady = true;
     this.timelineEnterSettled = true;
+    if (!wasReady && this.timeline.pageVisible && this.playSlotsEnabled()) {
+      this.playSlot.armSettle();
+    }
   }
 
   private isSplitChatLayout(): boolean {
@@ -2587,7 +2608,7 @@ export struct ChatPage {
         entryInlineSize(this.findMsg(messageId)), AppStorage.get<number>(KEY_AUTOPLAY_MAX_MB) ?? 0),
       viewerMsgId: (): number => this.viewer.viewerMsgId,
       pageVisible: (): boolean => this.timeline.pageVisible,
-      competeEnabled: (): boolean => this.playSlotsEnabled(),
+      competeEnabled: (): boolean => this.playSlotsEnabled() && (this.chromeGlassReady || this.isSplitChatLayout()),
       applySlot: (key: string, startMs: number): void => {
         // Atomic snapshot goes only to the previous/new media hosts. No page
         // @Local write, row preparation, paragraph rebuild or album relayout.
@@ -4589,6 +4610,7 @@ export struct ChatPage {
     clearChatStagedMediaCount(this.chatId, this.stagedCountOwner());
     this.chromeGlassSeq++;
     this.clearChromeGlassFallback();
+    this.cancelScheduledReuseDrain();
     if (this.offChatShortcuts !== null) {
       this.offChatShortcuts();
       this.offChatShortcuts = null;
@@ -9522,6 +9544,7 @@ export struct ChatPage {
     })
 
     .onWillShow((): void => {
+      this.cancelScheduledReuseDrain();
       this.prepareChromeGlassForRoute();
       cancelClearChatDetailHiding(false);
       markChatDestShown(this.chatDestToken);

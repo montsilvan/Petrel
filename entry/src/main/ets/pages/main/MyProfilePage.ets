@@ -60,7 +60,6 @@ import { logE } from '../../util/log';
 import { registerStack, unregisterStack, NavStackLike, snapshotOf, stackOf } from '../../util/navStacks';
 import { decidePush, StackAction, StackFrame } from '../../util/splitRouting';
 import { contentSideGutter, readableContentWidth } from '../../util/contentWidth';
-import { SHEET_LIFECYCLE_MODIFIER } from '../../util/navSheetLifecycle';
 
 import { APPEARANCE_EPOCH } from '../../util/appearance';
 import { mainPageFill } from '../../util/theme';
@@ -2396,7 +2395,7 @@ export struct MyProfilePage {
     // onShown / onHidden。写上它是为了对齐聊天/设置两个页签的取值：四条栈没有
     // 理由在这件事上不同，而将来往这条栈上加一个带面板的页面时，默认值会让
     //「一拉起面板页面就以为自己隐藏了」（ChatPage 踩过：一开转发面板音视频就停）。
-    .attributeModifier(SHEET_LIFECYCLE_MODIFIER)
+    .enableVisibilityLifecycleWithContentCover(false)
     // MINI 而不是 FREE：四个页签的标题栏现在是同一档窄栏，标题与右上角图标
     // 同一行。FREE 的大标题会先占掉一整行，把标题压到图标下面一截——用户拿
     // 四个页签并排对比过，聊天页（本来就是 MINI）的标题明显更高（issue #111）。

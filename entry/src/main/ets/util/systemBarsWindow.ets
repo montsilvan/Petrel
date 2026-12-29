@@ -96,9 +96,7 @@ export function setDesktopViewerFullscreen(enter: boolean): boolean {
   const win = mainWinRef;
   if (win === null) { return false; }
   try {
-    const isFree: boolean = deviceInfo.sdkApiVersion >= 22
-      ? win.isInFreeWindowMode()
-      : deviceInfo.deviceType === '2in1';
+    const isFree: boolean = win.isInFreeWindowMode();
     const status: number = Number(win.getWindowStatus());
     if (!shouldUseImmersiveWindowDecor(deviceInfo.deviceType, isFree, status) &&
       deviceInfo.deviceType !== '2in1') {
@@ -134,15 +132,14 @@ function shouldMatchBottomMargin(): boolean {
     const status = win.getWindowStatus();
     // 浮窗的内容区从系统标题栏下沿开始；在内容区内留出与底部一致的间距。
     if (status === window.WindowStatusType.FLOATING) {
-      return deviceInfo.sdkApiVersion >= 22 ? win.isInFreeWindowMode()
-        : deviceInfo.deviceType === 'tablet' || deviceInfo.deviceType === '2in1';
+      return win.isInFreeWindowMode();
     }
     if (status !== window.WindowStatusType.FULL_SCREEN && status !== window.WindowStatusType.MAXIMIZE) { return false; }
     // 平板从浮窗进入全屏后，系统可能已经退出自由窗口状态。
     if (deviceInfo.deviceType === 'tablet' || deviceInfo.deviceType === '2in1') {
       return true;
     }
-    return deviceInfo.sdkApiVersion >= 22 && win.isInFreeWindowMode();
+    return win.isInFreeWindowMode();
   } catch (e) {
     logE(`read window top margin failed: ${(e as Error).message}`);
     return false;

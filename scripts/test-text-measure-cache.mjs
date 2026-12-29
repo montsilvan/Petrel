@@ -5,8 +5,7 @@ const imported=await import(process.env.TYPESCRIPT_MODULE || 'typescript');const
 const read=name=>fs.readFileSync(new URL('../entry/src/main/ets/'+name,import.meta.url),'utf8');
 const shell=read('pages/chat/MessageBubbleShell.ets');
 function method(name){const a=shell.indexOf('  private '+name+'(');return shell.slice(a,shell.indexOf('\n  }',a)+4);}
-const capability=shell.match(/^let sharedTextMeasurementSupported:.*$/m)[0];
-const source=capability+read('util/textMeasureCache.ets')+read('util/reactionsWidth.ets')+`
+const source=read('util/textMeasureCache.ets')+read('util/reactionsWidth.ets')+`
 let nextScope=100;
 class Host {
  scope=nextScope++;density=1;fontScale=1;scopeThrows=false;scopeReads=0;
@@ -20,7 +19,7 @@ class Host {
 }
 globalThis.Host=Host;globalThis.Cache=TextMeasureCache;globalThis.Pool=TextMeasureCachePool;globalThis.invalidate=invalidateTextMeasurements;`;
 let calls=0,fail=false,scale=1;
-const deviceInfo={sdkApiVersion:22};
+const deviceInfo={sdkApiVersion:26};
 const globals={measure:(text,size)=>{calls++;if(fail)throw Error('temporary');return text.length*size*scale;},px2vp:n=>n,str:()=> 'edited', REACTORS_ARROW_PAD_H:9,REACTORS_ARROW_ICON_VP:16,REACTORS_ARROW_MARGIN_R:4};
 const compiled=ts.transpileModule(source.replace(/\bexport /g,'').replace(/@(?:ObservedV2|Trace)\s*/g,''),{compilerOptions:{target:ts.ScriptTarget.ES2020}}).outputText;
 function setup(deviceInfo){const ctx=vm.createContext({...globals,deviceInfo});vm.runInContext(compiled,ctx);return ctx;}
@@ -75,27 +74,6 @@ test('new owners cannot reuse measurements after density, font or appearance cha
  for(const change of [h=>h.density=2,h=>h.fontScale=3,h=>h.env.appearanceEpoch++,h=>h.env.langEpoch++,()=>ctx.invalidate()]){
   const h=new ctx.Host();h.scope=a.scope;change(h);const n=calls;h.reactionsRowWidth();assert.ok(calls>n);
  }
-});
-test('old SDKs never call getId and retain native measurements per owner',()=>{
- for(const api of [20,21]){
-  const oldSdk=setup({sdkApiVersion:api});const a=new oldSdk.Host(),b=new oldSdk.Host();b.scope=a.scope;
-  a.reactionsRowWidth();const n=calls;b.reactionsRowWidth();assert.ok(calls>n);
-  assert.equal(a.scopeReads,0);assert.equal(b.scopeReads,0);assert.equal(b.textMeasureFailed,false);
- }
-});
-test('SDK capability is read once across owners, misses and configuration invalidation',()=>{
- let reads=0;const current=setup({get sdkApiVersion(){reads++;return 26;}});
- assert.equal(reads,0);
- const a=new current.Host();a.reactionsRowWidth();assert.equal(reads,1);
- const b=new current.Host();b.reactionsRowWidth();
- a.msg.reactions[0].count=42;a.reactionsRowWidth();current.invalidate();a.reactionsRowWidth();
- assert.equal(reads,1);assert.ok(a.scopeReads>0);assert.ok(b.scopeReads>0);
-});
-test('a failed SDK read can recover on the next measurement',()=>{
- let reads=0;const current=setup({get sdkApiVersion(){reads++;if(reads===1)throw Error('temporary');return 26;}});
- const a=new current.Host();a.measureTextVp('label',12);assert.equal(a.textMeasureFailed,true);
- const n=calls;a.textMeasureFailed=false;a.measureTextVp('label',12);assert.equal(a.textMeasureFailed,false);
- assert.equal(reads,2);assert.equal(calls,n+1);
 });
 test('unavailable identity or invalid units falls back to real measurements',()=>{
  for(const change of [h=>h.scopeThrows=true,h=>h.scope=-1,h=>h.density=NaN,h=>h.fontScale=0]){

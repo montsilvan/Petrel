@@ -3657,10 +3657,6 @@
       "value": "Hãy bật dịch vụ vị trí của hệ thống trước"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "Hoạt động nền yêu cầu API 21 trở lên"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Duy trì tác vụ tính toán"
     },

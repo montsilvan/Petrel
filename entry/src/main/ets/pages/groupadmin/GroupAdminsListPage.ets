@@ -286,7 +286,7 @@ export struct GroupAdminsListPage {
   }
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct AdminListCardRow {
   @StorageProp(KEY_APP_DARK) private appDark: boolean = false;

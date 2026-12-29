@@ -224,10 +224,9 @@ export struct MainScreen {
   @State meInitials: string = '?';
   @StorageProp(TD_ACCOUNT_SWITCHING) private accountSwitching: boolean = false;
   // **HdsTabs 的控制器没有 changeIndex**（只有 applyHide/ShowAnimation、
-  // applyMiniBarStyle、bind/unbindScroller 四个，且那三个动画类的都是 6.1.0(23)）。
+  // applyMiniBarStyle、bind/unbindScroller 四个）。
   // 切页签因此完全靠 `index: this.tab` 这条状态绑定驱动——原来那两处
   // changeIndex 是和 `this.tab = index` 成对写的，本来就是双保险。
-  // 类本身是 6.0.0(20)，构造安全。
   private controller: HdsTabsController = new HdsTabsController();
   private railController: HdsTabsController = new HdsTabsController();
   private store: ProfileStore | null = null;
@@ -235,15 +234,7 @@ export struct MainScreen {
   private unsubUnread: (() => void) | null = null;
   private callSession?: CallSession;
   private unsubCall: (() => void) | null = null;
-  // ── 底栏迷你播放条（官方「自适应悬浮导航」的自绘等价物）──────────────
-  //
-  // **为什么自绘而不是 HdsTabs 的 miniBar**：`barFloatingStyle` / `miniBar` /
-  // `applyHideAnimation` 全是 6.1.0(23) 起，而本工程底线是 6.0.0(20)。迁过去
-  // 要么底栏做两套（≥23 走 HDS、<23 留自绘），要么抬底线。而 HdsTabs 唯一
-  // 给得了、自绘给不了的只有 `adaptToHandedness`（智感握姿）——它本身也是
-  // 23+，也就是老设备两条路都拿不到。所以先一套自绘覆盖所有版本；握姿真需要
-  // 时再作为 ≥23 的增强单独加。
-  //
+  // ── 底栏迷你播放条 ────────────────────────────────────────────────────
   // 曲目信息走全局旁路通道：起播的那个 ChatPage 早就销毁了，见 nowPlayingChannel。
   @State private nowPlaying: NowPlaying | null = null;
   // 播放器的活状态另外订阅：通道只管"放的是哪首"，在不在放、暂停没暂停由
@@ -1252,9 +1243,7 @@ export struct MainScreen {
         .tabBar(this.tabBarSettings());
       }
       // 栏由 HdsTabs 自己画（官方《沉浸光感》「底部导航适配」那一节）：
-      // barOverlap 让它浮在内容之上（6.0.0(20) 就有），胶囊形态与沉浸光感在
-      // barFloatingStyle 里，那是 6.1.0(23) 起——所以只有它走版本闸的修饰器，
-      // 其余属性所有版本通用，不需要第二套实现。
+      // barOverlap 让它浮在内容之上，胶囊形态与沉浸光感由 barFloatingStyle 配置（底线 API 26.0.0）。
       // 分栏时不用它的栏（官方悬浮样式按整窗居中、会压在两栏分割线上，又给不了非对称边距），
       // 栏高收到 0、悬浮样式与迷你条都不挂，由下面的自绘 dock() 压在左栏底部居中（2026-09-17）。
       // 侧边竖排页签（vertical + barPosition.Start）随之删除：现在只有手机模式和平板分栏两种。
@@ -1266,8 +1255,7 @@ export struct MainScreen {
       // 位置正好压在输入栏下沿，观感就是输入栏底下多出一条白线。
       // 这条线属于 HdsTabs，barHeight(0) / barVisible(false) 都关不掉，只有 divider 能关。
       .divider({ mode: DividerMode.NONE })
-      // 进会话页等场景要收起底栏（收高度）。
-      // （23+ 另有 controller.applyHideAnimation 能带动画，等这一步验完再加。）
+      // 进会话页等场景收起底栏（收高度，保持横向路由显隐同步）。
       .barHeight(this.dockBarOpen && !this.leftFloatingDock() && !this.immersiveDockHidden() ? DOCK_H : 0)
       // **一次都不设 barWidth**，交给修饰器按 sideBarWidth 决定（横排恒传 null）。
       // 依据见 HdsTabsFloatingOptions.sideBarWidth 里抄的官方两段。

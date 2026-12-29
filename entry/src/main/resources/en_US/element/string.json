@@ -3737,10 +3737,6 @@
       "value": "Turn on system location first"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "Background activity requires API 21 or later"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Keep computing tasks running"
     },

@@ -11,9 +11,9 @@
 // **素材取 AppScope 里的 1024px 原图，不取 entry 的 iconprev_\*。** 那批是 192px
 // 的合成预览，只够设置页的小方块，放大到启动页上会糊。
 import { bundleManager } from '@kit.AbilityKit';
-import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { logE } from './log';
-import { APP_ICON_DEFAULT, IconEnabledState, appIconAvailable, selectedIconName } from './appIcon';
+import { APP_ICON_DEFAULT, IconEnabledState, selectedIconName } from './appIcon';
 
 // 目录里的 name → 图案（无背景那一层，1024×1024 原图）。
 //
@@ -44,26 +44,8 @@ export function appIconArtNoBackground(name: string): Resource {
   return $r('app.media.fg_nightflight');
 }
 
-// 第一帧就能用的名字。undefined = 现在还不知道，得异步问系统。
-//
-// API 26 以下没有备用图标这回事，默认那张是确定的，直接给。26 及以上要先问系统，
-// 而 getAlternateIcons 是异步的——先不画图案：系统启动窗现在就是纯底色，第一帧
-// 什么都不画反而与那一帧完全一致，图案随后补上不会有跳变。
-//
-// 返回值不能拿空串当"还不知道"：APP_ICON_DEFAULT 本身就是空串（官方约定
-// setAlternateIcon('') 表示恢复默认），两者会撞在一起。
-export function initialIconName(): string | undefined {
-  return appIconAvailable(deviceInfo.sdkApiVersion) ? undefined : APP_ICON_DEFAULT;
-}
-
-// 问系统当前生效的是哪一张。
-//
-// 失败一律回落默认：启动页是用户还什么都操作不了的那一帧，这里既没法重试也没法
-// 提示，让图案暂时与桌面上那张对不上，远好过留一屏空白。
+// 问系统当前生效的是哪一张（失败一律回落默认，避免启动页留一屏空白）。
 export async function resolveIconName(): Promise<string> {
-  if (!appIconAvailable(deviceInfo.sdkApiVersion)) {
-    return APP_ICON_DEFAULT;
-  }
   return bundleManager.getAlternateIcons().then((infos: Array<bundleManager.AlternateIconInfo>): string => {
     const states: IconEnabledState[] = infos.map(
       (info: bundleManager.AlternateIconInfo): IconEnabledState => {

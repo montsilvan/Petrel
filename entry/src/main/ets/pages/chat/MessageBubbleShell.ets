@@ -18,7 +18,7 @@ import { stickerSourceFileId } from '../../util/stickerSetItems';
 import { promptAction, SymbolGlyphModifier } from '@kit.ArkUI';
 import { MessageMenuTransitions } from '../../util/messageMenuTransitions';
 import { isEdgeSwipeStart, SWIPE_REPLY_MAX, SWIPE_REPLY_TRIGGER, SWIPE_SELECT_MAX, SWIPE_SELECT_TRIGGER } from '../../util/swipeReplyGesture';
-import { pasteboard, deviceInfo } from '@kit.BasicServicesKit';
+import { pasteboard } from '@kit.BasicServicesKit';
 import { MessageEntry, ReactionInfo, InlineBtn } from '../../store/MessageEntry';
 import { slotKey } from './playSlot';
 import { TdObject } from '../../tdkit/TdTypes';
@@ -76,8 +76,6 @@ import { isRightClickContextTrigger } from '../../util/mouseInteraction';
 // 和输入栏同一对函数，受「界面模糊质感」开关与档位控制。
 
 // SDK capability is fixed for this process. Read lazily once, not through
-// the deviceInfo native getter on every local text-measure cache miss.
-let sharedTextMeasurementSupported: boolean | undefined = undefined;
 
 const REACTORS_ARROW_PAD_H: number = 7;
 const REACTORS_ARROW_ICON_VP: number = 16;
@@ -1111,21 +1109,14 @@ export struct MessageBubbleShell {
         };
         let scope: number = -1;
         let units: string = '';
-        // getId is API 22+. On API 20/21 or an unavailable context identity,
-        // retain the original per-component cache and native measurement path.
-        if (sharedTextMeasurementSupported === undefined) {
-          sharedTextMeasurementSupported = deviceInfo.sdkApiVersion >= 22;
-        }
-        if (sharedTextMeasurementSupported) {
-          try {
-            const density: number = uiContext.vp2px(1);
-            const fontScale: number = uiContext.fp2px(1);
-            if (Number.isFinite(density) && density > 0 && Number.isFinite(fontScale) && fontScale > 0) {
-              units = `${density}:${fontScale}`;
-              scope = uiContext.getId();
-            }
-          } catch (e) { scope = -1; }
-        }
+        try {
+          const density: number = uiContext.vp2px(1);
+          const fontScale: number = uiContext.fp2px(1);
+          if (Number.isFinite(density) && density > 0 && Number.isFinite(fontScale) && fontScale > 0) {
+            units = `${density}:${fontScale}`;
+            scope = uiContext.getId();
+          }
+        } catch (e) { scope = -1; }
         const environment: string = `${textMeasureEnvironment.epoch}:${this.env.langEpoch}:${this.env.appearanceEpoch}:${units}`;
         return this.getUIContext().px2vp(sharedTextMeasurements.width(scope, environment, content, size, measure));
       });

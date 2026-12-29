@@ -5,7 +5,7 @@ import { TdClient } from '../main/ets/tdkit/TdClient';
 import { UserStore } from '../main/ets/store/UserStore';
 import { MessageBubbleRenderData } from '../main/ets/pages/chat/ReusableMessageBubble';
 import { AlbumGroup } from '../main/ets/util/collapseAlbums';
-import { allocateChatPageReuseScope, CHAT_PAGE_REUSE_ID_LEVEL, nextReuseScopeAfter, ReuseIdLevel, rowReuseId } from '../main/ets/util/rowReuseId';
+import { allocateChatPageReuseScope, CHAT_PAGE_REUSE_ID_LEVEL, nextReuseScopeAfter, peekNextChatPageReuseScope, ReuseIdLevel, rowReuseId } from '../main/ets/util/rowReuseId';
 
 class FakeBridge implements TdBridge {
   onReceive: (json: string) => void = (): void => {};
@@ -589,6 +589,17 @@ export default function rowReuseIdTest() {
       expect(idA).assertEqual(idB);
       expect(idA === idTwo).assertFalse();
       expect(idA === idLoc).assertFalse();
+    });
+
+    it('peekNextChatPageReuseScope_matches_next_allocation_without_advancing', 0, () => {
+      const peek1: number = peekNextChatPageReuseScope();
+      const peek2: number = peekNextChatPageReuseScope();
+      const allocated: number = allocateChatPageReuseScope();
+      const after: number = peekNextChatPageReuseScope();
+
+      expect(peek1).assertEqual(peek2);
+      expect(peek1).assertEqual(allocated);
+      expect(after).assertEqual(nextReuseScopeAfter(allocated));
     });
   });
 }

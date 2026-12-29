@@ -715,7 +715,7 @@ struct CallsPage {
 
 // 通话记录的一行（原 callRow + mediaBadge）。复用组件；只画。按压、点按、长按菜单在页面的
 // ListItem 上，按压态从 pressed 进来、过渡由页面 animateTo。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct CallRowView {
   @Prop name: string = '';

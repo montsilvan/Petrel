@@ -444,7 +444,7 @@ struct PrivacyExceptionsPage {
 }
 
 // 例外名单选人面板的一行。复用组件：LazyForEach 滚动时进出复用池；点击在页面的 ListItem 上。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct PrivacyCandidateRow {
   @Prop user: ExceptionUser;

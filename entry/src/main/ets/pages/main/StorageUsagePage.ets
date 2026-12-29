@@ -691,7 +691,7 @@ struct StorageUsagePage {
   }
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct StorageChatRow {
   @Prop chatId: number = 0;

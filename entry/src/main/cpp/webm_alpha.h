@@ -13,8 +13,7 @@ namespace webm_alpha {
 using Packet = std::vector<uint8_t>;
 using RgbaFrame = std::vector<uint8_t>;
 
-// 设备上有没有 VP9 解码能力。系统 VP9 是 API 23 才有的，低版本这里返回 false，
-// 调用方原样回退到 ijkplayer。结果只探一次。
+// VP9 解码能力探测。当前已改为随包 libvpx 软解（恒返回 true），保留开关便于按机型控制。
 bool Vp9DecoderAvailable();
 
 // 两路 VP9 码流 -> RGBA 帧，**一次推进一包**（边解边播，2026-10-09）。

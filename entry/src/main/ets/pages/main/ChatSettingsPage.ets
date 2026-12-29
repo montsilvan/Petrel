@@ -1,5 +1,4 @@
 import { bundleManager } from '@kit.AbilityKit';
-import { deviceInfo } from '@kit.BasicServicesKit';
 import { getTdClient } from '../../tdkit/Globals';
 import { TdObject } from '../../tdkit/TdTypes';
 import {
@@ -18,7 +17,7 @@ import {
 import { LANGUAGE_EPOCH } from '../../util/appLanguage';
 import {
   APP_ICON_DEFAULT, AppIconOption, IconEnabledState,
-  appIconAvailable, appIconOptions, selectedIconName
+  appIconOptions, selectedIconName
 } from '../../util/appIcon';
 import {
   EDGE_BLUR_BOTTOM_ON_DEFAULT, EDGE_BLUR_FOLLOW, EDGE_BLUR_ON_DEFAULT, EDGE_BLUR_TOP_ON_DEFAULT,
@@ -218,9 +217,6 @@ export struct ChatSettingsPage {
   }
 
   private loadCurrentIcon(): void {
-    if (!appIconAvailable(deviceInfo.sdkApiVersion)) {
-      return;
-    }
     bundleManager.getAlternateIcons().then((infos: Array<bundleManager.AlternateIconInfo>): void => {
       const states: IconEnabledState[] = infos.map(
         (info: bundleManager.AlternateIconInfo): IconEnabledState => {
@@ -244,10 +240,6 @@ export struct ChatSettingsPage {
 
   private openSubPage(dest: string): void {
     navigateToSetting(dest, undefined, 'content');
-  }
-
-  private iconSupported(): boolean {
-    return appIconAvailable(deviceInfo.sdkApiVersion);
   }
 
   private currentIconLabel(): string {
@@ -436,40 +428,38 @@ export struct ChatSettingsPage {
             v8Overview: true,
             onTap: (): void => { this.openSubPage('AppearanceMaterialPage'); }
           });
-          if (this.iconSupported()) {
-            AppearanceDivider({ insetLeft: 76 });
-            Row({ space: 14 }) {
-              Image(iconPreviewResourceOf(this.currentIconPreview))
-                .width(40)
-                .height(40)
-                .borderRadius(14)
-                .border({ width: 0.6, color: '#22000000' })
-                .draggable(false);
-              Column({ space: 2 }) {
-                Text($r('app.string.app_icon_title'))
-                  .fontSize(16)
-                  .fontWeight(FontWeight.Medium)
-                  .fontColor(COLOR_TEXT_PRIMARY)
-                  .maxLines(2)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis });
-                Text(this.currentIconLabel())
-                  .fontSize(12.5)
-                  .fontColor(COLOR_TEXT_SECONDARY)
-                  .maxLines(1)
-                  .textOverflow({ overflow: TextOverflow.Ellipsis });
-              }
-              .layoutWeight(1)
-              .alignItems(HorizontalAlign.Start);
-              SymbolGlyph($r('sys.symbol.chevron_right'))
-                .fontSize(15)
-                .fontColor([$r('app.color.icon_secondary')]);
+          AppearanceDivider({ insetLeft: 76 });
+          Row({ space: 14 }) {
+            Image(iconPreviewResourceOf(this.currentIconPreview))
+              .width(40)
+              .height(40)
+              .borderRadius(14)
+              .border({ width: 0.6, color: '#22000000' })
+              .draggable(false);
+            Column({ space: 2 }) {
+              Text($r('app.string.app_icon_title'))
+                .fontSize(16)
+                .fontWeight(FontWeight.Medium)
+                .fontColor(COLOR_TEXT_PRIMARY)
+                .maxLines(2)
+                .textOverflow({ overflow: TextOverflow.Ellipsis });
+              Text(this.currentIconLabel())
+                .fontSize(12.5)
+                .fontColor(COLOR_TEXT_SECONDARY)
+                .maxLines(1)
+                .textOverflow({ overflow: TextOverflow.Ellipsis });
             }
-            .width('100%')
-            .constraintSize({ minHeight: 59 })
-            .padding({ left: 22, right: 20, top: 9, bottom: 9 })
-            .alignItems(VerticalAlign.Center)
-            .onClick((): void => { this.openSubPage('AppearanceIconPage'); });
+            .layoutWeight(1)
+            .alignItems(HorizontalAlign.Start);
+            SymbolGlyph($r('sys.symbol.chevron_right'))
+              .fontSize(15)
+              .fontColor([$r('app.color.icon_secondary')]);
           }
+          .width('100%')
+          .constraintSize({ minHeight: 59 })
+          .padding({ left: 22, right: 20, top: 9, bottom: 9 })
+          .alignItems(VerticalAlign.Center)
+          .onClick((): void => { this.openSubPage('AppearanceIconPage'); });
           if (this.canForceSingle()) {
             AppearanceDivider({ insetLeft: 22 });
             Row() {

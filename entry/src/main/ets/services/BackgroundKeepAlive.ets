@@ -7,8 +7,7 @@ import {
   KEEP_ALIVE_OFF, KEEP_ALIVE_TASK_KEEPING, normalizeKeepAliveMode, saveBackgroundKeepAliveMode
 } from '../store/AppSettings';
 import { logE } from '../util/log';
-import { findContinuousTaskId, startContinuousTask, stopContinuousTask,
-  supportsIndependentContinuousTasks } from './ContinuousTask';
+import { findContinuousTaskId, startContinuousTask, stopContinuousTask } from './ContinuousTask';
 
 export interface KeepAliveResult {
   code: number;
@@ -44,7 +43,7 @@ class BackgroundKeepAlive {
   attach(context: common.UIAbilityContext, settingsReady: Promise<void>): () => void {
     const owner: KeepAliveOwner = { context, ready: settingsReady, revision: 0 };
     this.owner = owner;
-    if (supportsIndependentContinuousTasks() && !this.listening) {
+    if (!this.listening) {
       try {
         backgroundTaskManager.on('continuousTaskCancel', this.onCancel);
         this.listening = true;
@@ -76,7 +75,7 @@ class BackgroundKeepAlive {
 
   canUseTaskKeeping(): boolean {
     const owner = this.owner;
-    if (owner === null || !supportsIndependentContinuousTasks()) { return false; }
+    if (owner === null) { return false; }
     if (deviceInfo.deviceType === deviceInfo.DeviceTypes.TYPE_2IN1) { return true; }
     try {
       return abilityAccessCtrl.createAtManager().checkAccessTokenSync(owner.context.applicationInfo.accessTokenId,
@@ -107,8 +106,7 @@ class BackgroundKeepAlive {
         saveBackgroundKeepAliveMode(mode);
         return SUCCESS;
       }
-      if ((mode !== KEEP_ALIVE_OFF && !supportsIndependentContinuousTasks()) ||
-        (mode === KEEP_ALIVE_TASK_KEEPING && !this.canUseTaskKeeping())) {
+      if (mode === KEEP_ALIVE_TASK_KEEPING && !this.canUseTaskKeeping()) {
         saveBackgroundKeepAliveMode(this.active?.mode ?? KEEP_ALIVE_OFF);
         return { code: 9800005, reason: KEEP_ALIVE_REASON_UNSUPPORTED };
       }

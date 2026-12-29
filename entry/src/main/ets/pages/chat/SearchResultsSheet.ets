@@ -148,7 +148,7 @@ export struct SearchResultsSheet {
               }
             })
             .key((id: number): string => `${id}`)
-            .virtualScroll();
+            .virtualScroll({ memoryOptimizationStrategy: RepeatMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION });
           if (this.search.loading || this.search.canLoadMoreResults()) {
             ListItem() {
               Row() {

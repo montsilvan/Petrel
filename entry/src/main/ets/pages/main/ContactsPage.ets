@@ -58,7 +58,6 @@ import { logE, logW } from '../../util/log';
 import { registerStack, unregisterStack, NavStackLike } from '../../util/navStacks';
 import { navigateToProfile, navigateToProfileInRightPane } from '../../util/profileNav';
 import { splitContentMinWidth, splitNavMaxWidth, splitNavMinWidth } from '../../util/splitMetrics';
-import { SHEET_LIFECYCLE_MODIFIER } from '../../util/navSheetLifecycle';
 import { SplitPlaceholderHolder } from '../../util/splitPlaceholderHolder';
 import { KEY_APP_DARK } from '../../util/theme';
 
@@ -1794,7 +1793,7 @@ export struct ContactsPage {
       // 「添加联系人」面板，绑在最外层 Stack 上），而右栏此刻很可能正站着
       // ProfilePage——它有 store 订阅和头像放大态，不该因为在左栏拉起一个面板
       // 就以为自己隐藏了。取值与聊天/设置两个页签一致。
-      .attributeModifier(SHEET_LIFECYCLE_MODIFIER)
+      .enableVisibilityLifecycleWithContentCover(false)
       .bindToScrollable([])
       .width('100%').height('100%');
       }

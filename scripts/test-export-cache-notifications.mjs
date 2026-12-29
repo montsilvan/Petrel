@@ -75,8 +75,21 @@ function fixture({ firstPublish, directory, intercept } = {}) {
     logE: console.error, logI() {}, publishProgress() {}, prepareDownloadDirectory: () => directory?.promise ?? Promise.resolve(true),
     saveFileToDownloads: (context, path, name, progress) => save('document', path, name, progress),
     saveMediaToGallery: (context, path, video, progress) => save('gallery', path, video, progress),
-    deviceInfo: { sdkApiVersion: 20 },
+    deviceInfo: { sdkApiVersion: 26 },
     backgroundTaskManager: {
+      ContinuousTaskRequest: class {},
+      BackgroundTaskMode: {
+        MODE_DATA_TRANSFER: 1,
+        MODE_AUDIO_PLAYBACK: 2,
+        MODE_AUDIO_RECORDING: 3,
+        MODE_LOCATION: 4,
+        MODE_VOIP: 8,
+        MODE_TASK_KEEPING: 9
+      },
+      BackgroundTaskSubmode: {
+        SUBMODE_NORMAL_NOTIFICATION: 2,
+        SUBMODE_LIVE_VIEW_NOTIFICATION: 3
+      },
       async getAllContinuousTasks() { return lease > 0 ? [{ notificationId: 71, continuousTaskId: 72 }] : []; },
       on() {}, off() {},
       async startBackgroundRunning() { lease++; return { notificationId: 71, continuousTaskId: 72 }; },

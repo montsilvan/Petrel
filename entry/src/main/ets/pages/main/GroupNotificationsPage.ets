@@ -393,7 +393,7 @@ struct GroupNotificationsPage {
 }
 
 // 通知总览的一行（原 chatRow）。复用组件；只画，点击和无障碍文本在页面的 ListItem 上。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct GroupNotifyRow {
   @Prop chatId: number = 0;

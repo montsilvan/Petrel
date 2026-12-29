@@ -69,8 +69,7 @@ export function shiftedStyleIndex(baseIndex: number, offset: number): number {
   return clampStyle(baseIndex + normalizeThickness(offset));
 }
 
-// 低于 API 26 时自绘玻璃的模糊半径。厚度档在这条路上也必须有效果，否则
-// 老设备上这个设置就是个调了没反应的死开关。
+// 设备不支持沉浸材质或关闭材质时的自绘玻璃模糊半径。厚度档在这条路上也必须有效果。
 export function fallbackBlurRadius(offset: number): number {
   return Math.max(0, FALLBACK_BLUR_BASE + normalizeThickness(offset) * FALLBACK_BLUR_STEP);
 }
@@ -151,9 +150,8 @@ export function interactiveOn(
 //
 //   EXQUISITE = 0   GENTLE = 1   SMOOTH = 2   ADAPTIVE = 10
 //
-// 返回的是**数值下标**而不是枚举：那个枚举是 6.1.0(23) 起的，在这一层解引用
-// 会在低版本上加载即抛（见 util/hdsTitleBar 文件头记的 v1.3.6 启动崩溃）。
-// 由调用方在版本闸内侧换成枚举。
+// 返回数值下标而非枚举，避免纯计算模块依赖 @kit.UIDesignKit（便于宿主单测直接引用）。
+// 由调用方 hdsMaterialLevel.ets 映射成 hdsMaterial.MaterialLevel 枚举。
 export const HDS_LEVEL_EXQUISITE: number = 0;
 export const HDS_LEVEL_GENTLE: number = 1;
 export const HDS_LEVEL_SMOOTH: number = 2;

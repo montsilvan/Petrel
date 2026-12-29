@@ -1,6 +1,6 @@
 import { showToast } from '../../util/toast';
 import { bundleManager } from '@kit.AbilityKit';
-import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { promptAction } from '@kit.ArkUI';
 import { COLOR_PRIMARY, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY, COLOR_ON_PRIMARY } from '../../util/theme';
 import { APPEARANCE_EPOCH } from '../../util/appearance';
@@ -8,7 +8,7 @@ import { str } from '../../util/strings';
 import { logE } from '../../util/log';
 import {
   APP_ICON_DEFAULT, AppIconOption, IconEnabledState,
-  appIconAvailable, appIconOptions, selectedIconName
+  appIconOptions, selectedIconName
 } from '../../util/appIcon';
 
 // 预览方块的边长。在 440vp 的手机上一行放得下三个，平板右栏更宽会自动排四个
@@ -21,11 +21,7 @@ const SWATCH_RADIUS: number = 19;
 // 「外观设置」里的应用图标选择器。
 //
 // 机制见 util/appIcon.ets 开头——纯本地的 bundleManager.setAlternateIcon，不走
-// AGC、不需要权限、不需要联网。
-//
-// **调用方必须自己挡版本**：这个组件在 API 26 以下不该被渲染（那两个函数在低版本
-// 上根本不存在）。组件内部仍然再挡一次，因为"入口藏起来了"和"调用挡住了"是两件
-// 事，前者将来加第二个入口就会失效。
+// AGC、不需要权限、不需要联网（底线 API 26.0.0，全量开放备用图标能力）。
 // 资源名 → Resource。
 //
 // **只能写成这样一串 if**：$r() 的参数必须是编译期字面量，拼不出
@@ -80,9 +76,6 @@ export struct AppIconPicker {
   // 不自己存这个状态：系统才是权威——重装、恢复出厂都会把它变回默认，我们存的那
   // 份会和真实桌面对不上。每次挂载现问一次，代价是一次本地调用。
   private loadSelection(): void {
-    if (!appIconAvailable(deviceInfo.sdkApiVersion)) {
-      return;
-    }
     bundleManager.getAlternateIcons().then((infos: Array<bundleManager.AlternateIconInfo>): void => {
       const states: IconEnabledState[] = infos.map(
         (info: bundleManager.AlternateIconInfo): IconEnabledState => {
@@ -98,10 +91,6 @@ export struct AppIconPicker {
 
   private apply(option: AppIconOption): void {
     if (this.applying || option.name === this.selected) {
-      return;
-    }
-    if (!appIconAvailable(deviceInfo.sdkApiVersion)) {
-      showToast(str('app_icon_failed'), 1800);
       return;
     }
     this.applying = true;

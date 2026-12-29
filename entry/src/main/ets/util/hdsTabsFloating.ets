@@ -1,25 +1,8 @@
-// HdsTabs 悬浮胶囊样式（barFloatingStyle）的**唯一**出口。
-//
-// 理由和 navFullScreenModifier / materialModifier 一模一样：`barFloatingStyle`
-// 是 6.1.0(23) 起的属性，而本工程 compatibleSdkVersion 是 6.0.0(20)。低版本运行时里
-// **这个方法根本不存在，取它那一步就抛**——不是"传 undefined 会被忽略"能救的，
-// 参数都还没轮到求值。1.4.2 登录后进主界面必崩就是这类坑。
-//
-// 所以出口收在 AttributeModifier 里，apply 时先问版本，不够就一次都不碰
-// instance.barFloatingStyle。低版本上底栏仍然是 HdsTabs，仍然有 barOverlap 的
-// 浮层（那是 20 就有的），只是不是胶囊形态——不需要第二套实现。
-//
-// **枚举也只在版本够了之后才解引用**：hdsMaterial.MaterialType / MaterialLevel
-// 同样是 23 起，模块级取成员会在加载时就抛（见 util/hdsTitleBar 文件头记的
-// v1.3.6 启动崩溃）。
+// HdsTabs 悬浮胶囊样式（barFloatingStyle）的统一配置出口（底线 API 26.0.0）。
 
-import { deviceInfo } from '@kit.BasicServicesKit';
 import { HdsBarStyle, HdsTabsAttribute, SystemMaterialParams } from '@kit.UIDesignKit';
 import { hdsMaterialLevelIndex, materialOff } from './overlayMaterial';
 import { hdsMaterialEffect } from './hdsMaterialLevel';
-
-// barFloatingStyle / miniBar / systemMaterialEffect / adaptToHandedness 共用这个门槛。
-export const HDS_FLOATING_API: number = 23;
 
 // HDS 原生 miniBar 折叠/展开状态键。DockMiniBar 据此切换「居中圆球图标」与「横向播放条」。
 export const KEY_DOCK_MINI_BAR_EXPANDED: string = 'dockMiniBarExpanded';
@@ -29,10 +12,6 @@ export function setDockMiniBarExpanded(expanded: boolean): void {
   if (prev !== expanded) {
     AppStorage.setOrCreate<boolean>(KEY_DOCK_MINI_BAR_EXPANDED, expanded);
   }
-}
-
-export function hdsFloatingAvailable(): boolean {
-  return deviceInfo.sdkApiVersion >= HDS_FLOATING_API;
 }
 
 export interface HdsTabsFloatingOptions {
@@ -94,10 +73,6 @@ export class HdsTabsFloatingModifier implements AttributeModifier<HdsTabsAttribu
     // sideBarWidth 的说明）。
     if (this.options.sideBarWidth !== null) {
       instance.barWidth(this.options.sideBarWidth);
-    }
-    // 版本不够：一次都不碰这个方法，包括"清除"那一支。
-    if (!hdsFloatingAvailable()) {
-      return;
     }
     // 侧边竖排页签：悬浮样式的三个前置条件不再成立，整套不应用。
     if (!this.options.floating) {

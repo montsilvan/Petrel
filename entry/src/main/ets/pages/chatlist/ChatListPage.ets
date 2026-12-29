@@ -87,7 +87,6 @@ import { splitNavMinWidth, splitNavMaxWidth, splitContentMinWidth, showSplitFold
   FOLDER_RAIL_WIDTH, FOLDER_RAIL_GAP, FOLDER_RAIL_NAV_MIN, FOLDER_RAIL_INSET_KEY } from '../../util/splitMetrics';
 import { mainPageFill } from '../../util/theme';
 import { KEY_APP_BG_ON } from '../../store/AppSettings';
-import { SHEET_LIFECYCLE_MODIFIER } from '../../util/navSheetLifecycle';
 import { SplitPlaceholderHolder } from '../../util/splitPlaceholderHolder';
 import { KEY_APP_DARK } from '../../util/theme';
 
@@ -2188,7 +2187,7 @@ export struct ChatListPage {
       // HdsNavDestination 的 onHidden。ChatPage 的 onPageHide 挂着「立刻停播放位」，
       // 而它自己就有 showForwardSheet / showReactionSheet 两个全模态——联动打开
       // 的话，一开转发面板音视频就停了，这是迁移前没有的行为。
-      .attributeModifier(SHEET_LIFECYCLE_MODIFIER)
+      .enableVisibilityLifecycleWithContentCover(false)
       .hideTitleBar(true, false)
       // The header stays fixed; no HDS scroll filter or title collapse.
       .bindToScrollable([])

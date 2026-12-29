@@ -937,6 +937,7 @@ export struct MainTabBody {
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
     .enableScrollInteraction(!this.menuOpen)
     .scrollBar(BarState.Off)
+    .backPressBehavior({ closeSwipeAction: this.rowSwipeEnabled })
     // 给底部 dock 留 88（手机 HdsTabs 胶囊 / 平板分栏左栏底部的自绘胶囊）。
     .contentEndOffset(this.listEndInset())
     // 容器上顶了 EDGE_OVERLAY_VP（见 build 里的负 margin），列表内容的起点跟着

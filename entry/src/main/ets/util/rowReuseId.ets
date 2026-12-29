@@ -326,6 +326,10 @@ export function nextReuseScopeAfter(prev: number): number {
   return prev >= 2147483647 ? 1 : prev + 1;
 }
 
+export function peekNextChatPageReuseScope(): number {
+  return nextChatPageReuseScope;
+}
+
 // 返回的是自增**前**的值：每个 ChatPage 实例在字段初始化器里调一次，拿到自己
 // 独占的 scope 号。
 export function allocateChatPageReuseScope(): number {

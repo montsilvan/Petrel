@@ -21,7 +21,7 @@ import {
   KEY_STATUS_FOLLOW_TITLE, defaultHexFor, hexOrDefault, recomputeAppearance
 } from '../../util/appearance';
 import { setBoolean, setString } from '../../store/AppSettings';
-import { bumpMaterialEpoch, immersiveMaterialAvailable } from '../../util/overlayMaterial';
+import { bumpMaterialEpoch } from '../../util/overlayMaterial';
 import { ColorPickerSheet } from '../common/ColorPickerSheet';
 import { str } from '../../util/strings';
 import { logE } from '../../util/log';

@@ -3657,10 +3657,6 @@
       "value": "먼저 기기 위치 서비스를 켜세요"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "백그라운드 실행에는 API 21 이상이 필요합니다"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "연산 작업 유지"
     },

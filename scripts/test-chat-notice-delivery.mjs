@@ -186,11 +186,6 @@ const reusedRuntime = runtime('reused', new AccountMessageNotices(publisher.rest
 await settle();
 tray.set('legacy:1010', oldRow(1010, 'other', 10485760));
 reusedRuntime.read(); await settle(); assert.ok(tray.has('legacy:1010'), 'ID taken over by another card is preserved');
-sdk.deviceInfo.sdkApiVersion = 20;
-const ambiguous = oldRow(1007, 'older-device', 7340032);
-tray.set('legacy:1007', ambiguous);
-const oldDevice = runtime('older-device', new AccountMessageNotices(publisher.restoreMessages('older-device')));
-oldDevice.read(); await settle(); assert.ok(tray.has('legacy:1007'));
 const pendingDiscovery = deferred();
 const removedInbox = new AccountMessageNotices(pendingDiscovery.promise);
 const removed = runtime('removed-while-restoring', removedInbox);

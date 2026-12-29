@@ -1,36 +1,11 @@
 // 消息行外壳（ReusableMessageBubble，@ReusableV2）的**全局复用池**接线。
 //
-// 这个模块做两件事，都是「默认复用池做不到、全局池才有」的那一半：
-//   1. 判定当前设备走不走全局池（API 26 起）；
-//   2. 给每个 reuseId 分桶算一个 maxCount 上限，并把它套到活着的桶上。
+// 本应用底线为 API 26.0.0，全局复用池始终启用。池本身声明在 MainScreenPoolHost.ets
+// 上；这里只放能脱离 UI 单测的纯逻辑，外加一层薄薄的运行时封装。
 //
-// 池本身在**哪里**声明，不在这里 —— 装饰器参数是编译期的，写在 ChatPage.ets
-// 的池宿主组件上（见那边 ChatPagePoolHost 的注释）。这里只放能脱离 UI 单测
-// 的纯逻辑，外加一层薄薄的运行时封装。
-//
-// ── 双路径 ────────────────────────────────────────────────────────────────
-// 全局复用池是 API 26 起的能力，而本仓 compatibleSdkVersion 是 6.0.0(20)。
-// 形状照抄 util/overlayMaterial.ets：一个 `xxxWinsAt(apiVersion)` 纯函数 +
-// 一个模块级常量把设备版本喂进去，调用点全部在这个常量之后。
-//
-// 并且**绝不在模块级解引用任何 API 26 才有的东西**。overlayMaterial 的文件头
-// 记着 1.3.6 就是这么挂的：把 uiMaterial.ImmersiveStyle 提成模块级常量之后，
-// 低版本设备上模块一加载就抛，整个应用启动即崩。这里的对应物是池宿主组件
-// 上那份装饰器配置：编译产物里它是**类字段初始化器**
-// （`__reusePool__Internal = __ReusePool__Internal.create(...)`），只在构造
-// 函数里跑，所以「类定义存在」不等于「碰过 API 26」——真正的闸门是那条
-// `if (globalReusePoolAvailable())` 决定要不要 new 它。
-//
-// IReusePool / IReusableInfo 只出现在**类型位置**，编译期就被抹掉，不会在低
-// 版本设备上产生一次运行时取值；下面碰 getReusableInfo / maxCount 的两个函数
-// 都要求调用方先拿到一个 IReusePool，而那只有全局池在的时候才拿得到。
+// IReusableInfo.maxCount 的上限/下限推导、作用域前缀与延迟驱逐统一收口于本模块。
 
-import { deviceInfo } from '@kit.BasicServicesKit';
 import { IReusableInfo, IReusePool } from '@kit.ArkUI';
-
-// 全局复用池的起始版本（官方《全局复用：集中化的组件回收与复用》：
-// 「全局复用池功能从 API 版本 26.0.0 开始支持」）。
-const GLOBAL_REUSE_POOL_API: number = 26;
 
 // IReusableInfo.maxCount 的硬边界，官方注明「默认值：100，最大值：200，
 // 最小值：0。赋值超出范围时，取最接近的最大值或最小值」。写在这里是为了让
@@ -48,19 +23,6 @@ export const REUSE_BUCKET_MAX_COUNT_FLOOR: number = 8;
 // 去除视口高度，得到的是「一屏最多能塞下多少行」的上界，这正是封顶需要的方向：
 // 上限估高了只是多留几个空实例，估低了会把还要用的实例赶出池子。
 export const MIN_MESSAGE_ROW_HEIGHT_VP: number = 34;
-
-// 与 overlayMaterial.materialWinsAt 同形：判定规则单独成纯函数，好让它在没有
-// 设备的情况下被单测钉住。
-export function globalReusePoolWinsAt(apiVersion: number): boolean {
-  return apiVersion >= GLOBAL_REUSE_POOL_API;
-}
-
-// deviceInfo 是设备常量，官方建议读一次而不是每帧读。
-const poolAvailable: boolean = globalReusePoolWinsAt(deviceInfo.sdkApiVersion);
-
-export function globalReusePoolAvailable(): boolean {
-  return poolAvailable;
-}
 
 // 一屏最多能容纳多少行。listHeightVp 传视口高度（用整屏高度也成立——那只是
 // 更保守的上界），minRowHeightVp 传最矮那种行的高度。
@@ -542,9 +504,6 @@ export function getRootMessageReusePool(): IReusePool | undefined {
 }
 
 export function scheduleEvictMessageReuseScope(scope: number): void {
-  if (!globalReusePoolAvailable()) {
-    return;
-  }
   rootReusePoolCoordinator.scheduleEvictScope(scope);
 }
 

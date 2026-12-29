@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import {
-  APP_ICON_API, APP_ICON_DEFAULT, AppIconOption, IconEnabledState,
-  appIconAvailable, appIconOptions, isKnownIconName, selectedIconName
+  APP_ICON_DEFAULT, AppIconOption, IconEnabledState,
+  appIconOptions, isKnownIconName, selectedIconName
 } from '../main/ets/util/appIcon';
 
 function state(name: string, enabled: boolean): IconEnabledState {
@@ -10,26 +10,6 @@ function state(name: string, enabled: boolean): IconEnabledState {
 
 export default function appIconTest() {
   describe('appIcon', () => {
-    it('低于 26 的设备上整个模块不可用', 0, () => {
-      // setAlternateIcon 是 @since 26.0.0，而本应用 compatibleSdkVersion 是
-      // 6.0.0(20)。在 20~25 上调用会抛 undefined is not callable——和当初
-      // enableVisibilityLifecycleWithContentCover 崩四个路由容器是同一类。
-      expect(appIconAvailable(20)).assertFalse();
-      expect(appIconAvailable(25)).assertFalse();
-    });
-
-    it('26 及以上可用', 0, () => {
-      expect(appIconAvailable(APP_ICON_API)).assertTrue();
-      expect(appIconAvailable(30)).assertTrue();
-    });
-
-    it('sdkApiVersion 读不出来时按不可用处理', 0, () => {
-      // deviceInfo.sdkApiVersion 理论上恒有值，但读到 0/NaN 时宁可少一个设置
-      // 项，也不能让页面去调一个可能不存在的函数。
-      expect(appIconAvailable(0)).assertFalse();
-      expect(appIconAvailable(Number.NaN)).assertFalse();
-    });
-
     it('首项恒为默认图标，且名字是空串', 0, () => {
       // setAlternateIcon('') 就是官方的「取消备用图标」，所以默认项不需要在
       // app.json5 的 alternateIcons 里占一条。

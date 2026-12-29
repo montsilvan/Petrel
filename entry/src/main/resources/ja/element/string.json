@@ -3657,10 +3657,6 @@
       "value": "端末の位置情報をオンにしてください"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "バックグラウンド動作には API 21 以降が必要です"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "計算タスクを維持"
     },

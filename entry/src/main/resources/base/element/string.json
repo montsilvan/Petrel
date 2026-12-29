@@ -3797,10 +3797,6 @@
       "value": "请先打开系统定位"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "后台持续运行需要 API 21 或更高版本"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "计算任务保持"
     },

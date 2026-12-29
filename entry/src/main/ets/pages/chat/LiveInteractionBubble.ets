@@ -32,7 +32,7 @@ function bubbleTransition(animateIn: boolean): TransitionEffect {
 }
 
 // 复用组件（两个直播页的互动列表都走 LazyForEach）。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct LiveInteractionBubble {
   @Prop message: LiveInteractionEntry;

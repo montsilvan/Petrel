@@ -174,7 +174,7 @@ test('ShareTargetSheet windows large ChatStore lists to 48 chats and expands loc
 
 test('TargetGridModel updates only changed TargetRowState instances in O(delta) and TargetRowCell is @Reusable', () => {
   const rawGridSrc = source('pages/common/TargetGrid');
-  assert.match(rawGridSrc, /@Reusable\s+@Component\s+struct TargetRowCell/);
+  assert.match(rawGridSrc, /@Reusable(?:\([^)]*\))?\s+@Component\s+struct TargetRowCell/);
   assert.match(rawGridSrc, /\.reuseId\('target_cell'\)/);
   assert.doesNotMatch(rawGridSrc, /JSON\.stringify|targetDisplayKey/);
   const avatarCellSrc = source('pages/common/TargetAvatarCell');

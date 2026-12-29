@@ -2341,7 +2341,7 @@ export struct ProfilePage {
 }
 
 // 共同群组的一行（原 groupsList 里 ForEach 的行）。复用组件；点击在页面的 ListItem 上。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct CommonGroupRow {
   @Prop group: CommonGroup;
@@ -2360,7 +2360,7 @@ struct CommonGroupRow {
 }
 
 // 收到的礼物网格的一行（三格）。复用组件。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct ProfileGiftRow {
   @Prop gifts: GiftItem[] = [];

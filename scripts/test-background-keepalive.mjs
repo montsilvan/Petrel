@@ -28,7 +28,7 @@ function fixture(saved = 'off') {
   const listeners = new Set();
   const locations = new Set();
   let serial = 0;
-  const system = { supports: true, location: true, failLocation: false, permission: true, type: 'phone',
+  const system = { location: true, failLocation: false, permission: true, type: 'phone',
     omitId: false, onStart: undefined, onStop: undefined };
   const mock = vm.createContext({
     logE() {},
@@ -58,7 +58,6 @@ function fixture(saved = 'off') {
       OperationType: { START_ABILITY: 1 }, WantAgentFlags: { UPDATE_PRESENT_FLAG: 1 },
       getWantAgent: async () => ({})
     },
-    supportsIndependentContinuousTasks: () => system.supports,
     startContinuousTask: async (owner, modes) => {
       if (system.onStart) { await system.onStart(); }
       const id = ++serial;
@@ -152,13 +151,6 @@ const turn = () => new Promise(resolve => setImmediate(resolve));
   assert.equal(f.prefs.get('mode'), 'off'); assert.equal(f.locations.size, 0);
 }
 {
-  const f = fixture('location');
-  f.system.supports = false; f.attach(); await turn();
-  assert.equal(f.prefs.get('mode'), 'off');
-  assert.equal((await f.service.setMode('taskKeeping')).reason, 'unsupported');
-  assert.equal(f.listeners.size, 0); assert.equal(f.tasks.size, 0);
-}
-{
   const f = fixture(); f.system.permission = false;
   f.attach(); await turn();
   assert.equal(f.service.canUseTaskKeeping(), false);
@@ -168,4 +160,4 @@ const turn = () => new Promise(resolve => setImmediate(resolve));
   f.system.type = '2in1'; assert.equal(f.service.canUseTaskKeeping(), true);
   await f.service.setMode('taskKeeping'); assert.equal(f.prefs.get('mode'), 'taskKeeping');
 }
-console.log('PASS: background keepalive lifecycle, permissions, version gating and cancellation');
+console.log('PASS: background keepalive lifecycle, permissions, 2in1 fallback and cancellation');

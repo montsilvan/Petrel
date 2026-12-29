@@ -3657,10 +3657,6 @@
       "value": "Aktifkan lokasi perangkat terlebih dahulu"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "Aktivitas latar belakang memerlukan API 21 atau lebih baru"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Pertahankan tugas komputasi"
     },

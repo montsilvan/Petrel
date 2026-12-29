@@ -1,19 +1,5 @@
 import { common, WantAgent } from '@kit.AbilityKit';
 import { backgroundTaskManager } from '@kit.BackgroundTasksKit';
-import { deviceInfo } from '@kit.BasicServicesKit';
-
-export function supportsIndependentContinuousTasks(): boolean {
-  return deviceInfo.sdkApiVersion >= 21;
-}
-
-// API 20 exposes one slot per ability. Keep the ownership check and the legacy
-// context-wide operation together so a newly started task cannot take that slot in between.
-let legacyQueue: Promise<void> = Promise.resolve();
-function legacyOperation<T>(operation: () => Promise<T>): Promise<T> {
-  const result = legacyQueue.then(operation);
-  legacyQueue = result.then((): void => {}, (): void => {});
-  return result;
-}
 
 function modeOf(name: string): backgroundTaskManager.BackgroundTaskMode {
   switch (name) {
@@ -41,10 +27,7 @@ function requestFor(modes: string[], agent: WantAgent, id: number): backgroundTa
 
 export function startContinuousTask(context: common.UIAbilityContext, modes: string[],
   agent: WantAgent): Promise<backgroundTaskManager.ContinuousTaskNotification> {
-  if (supportsIndependentContinuousTasks()) {
-    return backgroundTaskManager.startBackgroundRunning(context, requestFor(modes, agent, -1));
-  }
-  return legacyOperation(() => backgroundTaskManager.startBackgroundRunning(context, modes, agent));
+  return backgroundTaskManager.startBackgroundRunning(context, requestFor(modes, agent, -1));
 }
 
 // Some system builds omit continuousTaskId in the start response. Each of our
@@ -70,13 +53,6 @@ async function ownedId(context: common.UIAbilityContext,
 
 export async function stopContinuousTask(context: common.UIAbilityContext,
   task: backgroundTaskManager.ContinuousTaskNotification): Promise<void> {
-  if (!supportsIndependentContinuousTasks()) {
-    return legacyOperation(async (): Promise<void> => {
-      if (await findContinuousTaskId(context, task) >= 0) {
-        await backgroundTaskManager.stopBackgroundRunning(context);
-      }
-    });
-  }
   const id: number = await ownedId(context, task);
   if (id < 0) { return; }
   try {
@@ -90,12 +66,6 @@ export async function stopContinuousTask(context: common.UIAbilityContext,
 export async function updateContinuousTask(context: common.UIAbilityContext,
   task: backgroundTaskManager.ContinuousTaskNotification, modes: string[], agent: WantAgent):
   Promise<backgroundTaskManager.ContinuousTaskNotification | null> {
-  if (!supportsIndependentContinuousTasks()) {
-    return legacyOperation(async (): Promise<backgroundTaskManager.ContinuousTaskNotification | null> => {
-      if (await findContinuousTaskId(context, task) < 0) { return null; }
-      return backgroundTaskManager.updateBackgroundRunning(context, modes);
-    });
-  }
   const id: number = await ownedId(context, task);
   if (id < 0) { return null; }
   try {

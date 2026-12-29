@@ -14,7 +14,7 @@ import { APPEARANCE_EPOCH } from '../../util/appearance';
 // **不挂常驻 .animation()。** 复用时每换一次数据就是一次重渲染，常驻 .animation 会让每次
 // 重渲染都同步冲刷一次（2026-09-14 贴纸视频那次 trace 量过）。按压态的过渡改由页面在
 // 按压那一刻 animateTo 驱动一次（ContactsPage.setPressedContact）。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct ContactRowView {
   @StorageProp(APPEARANCE_EPOCH) appearanceEpoch: number = 0;

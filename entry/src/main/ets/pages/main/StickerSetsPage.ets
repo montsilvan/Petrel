@@ -327,7 +327,7 @@ export struct StickerSetsPage {
 }
 
 // 贴纸集的一行（原 setRow）。复用组件；三个按钮只报贴纸集 id（归档键再带上行自己的状态）。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct StickerSetRowView {
   @Prop setId: string = '';

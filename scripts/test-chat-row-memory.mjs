@@ -58,9 +58,10 @@ test('closing six sequential pages releases every one of their 12288 cached albu
   }
 });
 
-test('the API 26 pool is hoisted above navigation with dual-path gating and deferred scope eviction', () => {
+test('the API 26 pool is hoisted directly above navigation with deferred scope eviction', () => {
   const index = read(src + 'pages/Index.ets');
-  assert.match(index, /if \(globalReusePoolAvailable\(\)\)\s*\{\s*MainScreenPoolHost\(\);?\s*\} else \{\s*MainScreen\(\)/);
+  assert.match(index, /AuthStage\.Ready[\s\S]*?MainScreenPoolHost\(\)/);
+  assert.doesNotMatch(index, /globalReusePoolAvailable/);
   const host = read(src + 'pages/main/MainScreenPoolHost.ets');
   assert.match(host, /reusePool: 'shared',\s*poolAccepts: \[ReusableMessageBubble\],\s*freezeWhenInactive: false/);
   assert.match(host, /attachRootMessageReusePool\(pool, ReusableMessageBubble\)/);

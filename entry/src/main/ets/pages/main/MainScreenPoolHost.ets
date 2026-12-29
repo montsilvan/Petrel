@@ -3,9 +3,9 @@ import { MainScreen } from './MainScreen';
 import { ReusableMessageBubble } from '../chat/ReusableMessageBubble';
 import {
   attachRootMessageReusePool,
-  detachRootMessageReusePool,
-  globalReusePoolAvailable
+  detachRootMessageReusePool
 } from '../../util/messageReusePool';
+import { schedulePrewarmNextChatScope } from '../chat/messageReusePrewarm';
 
 /**
  * API 26+ 会话气泡全局复用池根宿主。
@@ -16,7 +16,6 @@ import {
  *   - 各会话页仍通过 `chatPage${scope}_` 前缀隔离 reuseId，防止分栏/堆叠下跨页互借；
  *   - ChatPage `aboutToDisappear` 后约 220ms 异步驱逐该 scope，并在 800ms 后归还默认值，
  *     不常驻保留已退出会话的节点。
- *   - API 20~25 设备由 `Index.ets` 的 `globalReusePoolAvailable()` 分支直接渲染 `MainScreen`。
  */
 @Component({
   reusePool: 'shared',
@@ -25,16 +24,15 @@ import {
 })
 export struct MainScreenPoolHost {
   private rootPool: IReusePool | undefined = undefined;
+  private cancelPrewarm: (() => void) | null = null;
 
   aboutToAppear(): void {
-    if (!globalReusePoolAvailable()) {
-      return;
-    }
     try {
       const pool: IReusePool | undefined = UIUtils.getCustomComponentContext(this).getReusePool();
       if (pool !== undefined) {
         this.rootPool = pool;
         attachRootMessageReusePool(pool, ReusableMessageBubble);
+        this.cancelPrewarm = schedulePrewarmNextChatScope(pool);
       }
     } catch (_err) {
       this.rootPool = undefined;
@@ -42,6 +40,10 @@ export struct MainScreenPoolHost {
   }
 
   aboutToDisappear(): void {
+    if (this.cancelPrewarm !== null) {
+      this.cancelPrewarm();
+      this.cancelPrewarm = null;
+    }
     if (this.rootPool !== undefined) {
       detachRootMessageReusePool(this.rootPool);
       this.rootPool = undefined;

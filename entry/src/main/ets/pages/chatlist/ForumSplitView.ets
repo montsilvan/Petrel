@@ -794,7 +794,7 @@ export struct ForumSplitView {
   }
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct ForumSplitTopicRow {
   @Prop name: string = '';

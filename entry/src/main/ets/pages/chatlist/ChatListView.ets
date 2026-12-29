@@ -817,6 +817,7 @@ export struct ChatListView {
           }, (row: ChatListRowState): string => row.id.toString());
         }
         .width('100%').edgeEffect(EdgeEffect.None).scrollBar(BarState.Off)
+        .backPressBehavior({ closeSwipeAction: this.rowSwipeEnabled })
         .onTouch((event: TouchEvent): void => { updateTouchHold(event.type); });
       }
       this.listBody();
@@ -892,6 +893,7 @@ export struct ChatListView {
       // while ArkUI captures its floating preview.
       .enableScrollInteraction(!this.menuOpen)
       .scrollBar(BarState.Off)
+      .backPressBehavior({ closeSwipeAction: this.rowSwipeEnabled })
       .contentEndOffset(this.endInset())
       // 容器上顶了 EDGE_OVERLAY_VP，内容起点跟着上移，这里补回来，首行才不会被切。
       // 上顶量随「状态栏 + 标题栏 + 文件夹条」实时变：文件夹条展开时列表区整体下移，

@@ -69,7 +69,7 @@ export const callSetRemoteVideoSurface: (surfaceId: string) => void;
 export const callVersions: () => string;
 
 // --- 透明 webm 贴纸（VP9 + BlockAdditional alpha） ---
-// 设备有没有系统 VP9 解码器。系统 VP9 是 API 23 起才有的能力。
+// VP9 解码是否可用（随包 libvpx 软解恒返回 true，保留开关便于按机型控制）。
 export const webmAlphaAvailable: () => boolean;
 // 边解边播（2026-10-09）：一条常驻解码线程轮转所有贴纸，每解出一批帧就回调一次
 // onFrames（第一帧单独一批），不再等整段解完。done=true 那次之后不再回调。

@@ -3750,7 +3750,7 @@ struct LiveStreamViewerPage {
   }
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct ParticipantRowView {
   @Prop dark: boolean = false;

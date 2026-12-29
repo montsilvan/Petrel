@@ -17,8 +17,8 @@ import { systemMaterialThickness } from './systemMaterialSetting';
 // Call sites read:
 //
 //   .bindMenu(builder, {
-//     backgroundBlurStyle: overlayBlur('menu'),   // undefined once material wins
-//     systemMaterial: overlayMaterial('menu')     // undefined below API 26
+//     backgroundBlurStyle: containerBlur('menu'),
+//     systemMaterial: overlayMaterial('menu')
 //   })
 //
 //   .backdropBlur(overlayBackdropBlur('bar'))     // 0 once material wins
@@ -38,12 +38,7 @@ import {
 import { KEY_MATERIAL_LIGHT_DARK, appIsDark } from './appearance';
 import { KEY_MATERIAL_LIGHT, KEY_POWER_ACTIVE } from '../store/AppSettings';
 
-// The API version that introduced ImmersiveMaterial. Below this the material
-// does not exist and every surface stays exactly as it shipped.
-const IMMERSIVE_MATERIAL_API: number = 26;
-
-// 低于 API 26 时，全屏查看器控制层自绘玻璃用的底色。和查看器原本写死的那个
-// 值一致，所以老设备上观感不变；新设备上它整个让位给材质。
+// 固定深色半透明底色：供不参与沉浸材质的查看器控制层使用。
 const VIEWER_GLASS_FALLBACK: string = '#6e3e3e40';
 
 // 厚度统一读取系统材质选项；光感仍按当前主题选择。
@@ -73,32 +68,18 @@ function powerSavingNow(): boolean {
   return AppStorage.get<boolean>(KEY_POWER_ACTIVE) ?? false;
 }
 
-// ImmersiveStyle 的枚举值就是 0..4，但别写 `as ImmersiveStyle` 硬转——查表换，
-// 顺序改了也不会悄悄错位。
-// 绝不能在**模块级**解引用 uiMaterial.ImmersiveStyle。
-//
-// 它是 API 26 才有的，低版本上这个对象根本不存在，取 .ULTRA_THIN 会在模块
-// 加载的那一刻就抛——而 overlayMaterial 被 31 个页面引用，结果是整个应用
-// 启动即崩。实测 6.1.0.135（API 24）上 1.3.6 就是这么挂的。
-//
-// 1.3.5 没事，是因为那时这些枚举只出现在 styleOf() 函数体里，而 styleOf 只
-// 有材质可用时才会被调到。加厚度设置时我把它们提成了模块级常量，等于把
-// 「用到才碰」变成了「加载就碰」。
-//
-// 所以写成函数：调用点全都在 materialAvailable 为真之后。
+// 底线为 API 26.0.0，uiMaterial.ImmersiveStyle 始终可用，直接用模块级表查档位。
+const IMMERSIVE_STYLE_BY_INDEX: uiMaterial.ImmersiveStyle[] = [
+  uiMaterial.ImmersiveStyle.ULTRA_THIN,
+  uiMaterial.ImmersiveStyle.THIN,
+  uiMaterial.ImmersiveStyle.REGULAR,
+  uiMaterial.ImmersiveStyle.THICK,
+  uiMaterial.ImmersiveStyle.ULTRA_THICK
+];
+
 function styleByIndex(index: number): uiMaterial.ImmersiveStyle {
-  switch (index) {
-    case 0:
-      return uiMaterial.ImmersiveStyle.ULTRA_THIN;
-    case 1:
-      return uiMaterial.ImmersiveStyle.THIN;
-    case 2:
-      return uiMaterial.ImmersiveStyle.REGULAR;
-    case 3:
-      return uiMaterial.ImmersiveStyle.THICK;
-    default:
-      return uiMaterial.ImmersiveStyle.ULTRA_THICK;
-  }
+  const i: number = index < 0 ? 0 : (index > 4 ? 4 : index);
+  return IMMERSIVE_STYLE_BY_INDEX[i];
 }
 
 // 降级路径上框架容器吃的 BlurStyle，同样按 0..4 排。
@@ -152,16 +133,8 @@ export type OverlaySurface =
 // 它存在了，前提是调用方按 pressAnimationWins() 把自己那套让出来——材质在的
 // 时候手写动画归零，材质不在的时候手写动画照旧。
 
-// Whether the material wins over the fallback on a system at this API level.
-// Split out from the device lookup so the single rule every getter below
-// consults is testable without a device.
-export function materialWinsAt(apiVersion: number): boolean {
-  return apiVersion >= IMMERSIVE_MATERIAL_API;
-}
-
 // 设备自报的材质能力里，「沉浸材质」这一档的枚举值（hdsMaterial.MaterialType
-// .IMMERSIVE）。写成常量是为了让下面那条判据能脱离 HDS 单测——枚举本身在
-// API 23 以下解引用就会抛，宿主单测里碰不得。
+// .IMMERSIVE）。保留为数值常量便于宿主单测直接引用。
 export const MATERIAL_TYPE_IMMERSIVE: number = 101;
 
 // 设备到底给不给沉浸材质。
@@ -195,13 +168,6 @@ function materialAvailable(): boolean {
     return materialProbeResult;
   }
   materialProbed = true;
-  // 版本闸必须排在最前：hdsMaterial 的枚举和接口都是 API 23 起，低版本上
-  // **解引用就抛**（同一个坑见本文件 styleByIndex 上面那段，1.3.6 在 API 24
-  // 上启动即崩）。
-  if (!materialWinsAt(deviceInfo.sdkApiVersion)) {
-    materialProbeResult = false;
-    return false;
-  }
   const types: number[] = [];
   let queried: boolean = false;
   try {
@@ -371,7 +337,7 @@ function usesColorInvert(surface: OverlaySurface): boolean {
 // bindSheet 是框架容器，而 CustomDialog 里那个自己写的 Column 是自绘。所以
 // 下面分成两套，由调用点挑一套用，别混：
 //
-//   框架容器（bindMenu / bindSheet）  → overlayBlur()
+//   框架容器（bindMenu / bindSheet）  → containerBlur()
 //   自绘（自己写的 Column / 胶囊）    → overlayBackdropBlur() + overlayGlassFill()
 //
 // 自绘面绝不能吃 BlurStyle：COMPONENT_* 自带一层不透明底板，会把自绘面渲染
@@ -399,41 +365,11 @@ export function usesImmersiveMaterial(surface: OverlaySurface): boolean {
   return surface !== 'viewer';
 }
 
-// The blur a framework-managed container used before the material. Returning it
-// solely while the material is unavailable is what keeps the two from stacking.
-// ⚠️ **框架容器面（菜单/弹窗/sheet）不要用这个，用 containerBlur。**
-//
-// 它在材质可用时返回 undefined，把观感整个让给材质。而系统已经把组件级材质
-// 收回了：设备自报支持（`types=[101] queried=true material=true`）却根本不画。
-// 于是 `blurStyle: overlayBlur(...)` + `systemMaterial: overlayMaterial(...)`
-// 这一对下来，sheet 既没有模糊、也没有材质，背景还被让成透明——**整个弹窗
-// 能看穿到底下的页面**（issue #175，pad 上的「添加代理」「设备详情」两张截图）。
-//
-// 2026-09-09 已把全部 18 处框架容器调用点换成 containerBlur。这个函数暂时留着
-// 是因为它对**材质真的画得出来**的面仍然正确；但新代码基本不该再用到它。
-export function overlayBlur(surface: OverlaySurface): BlurStyle | undefined {
-  if (materialOff() || materialAvailable() || !frameworkContainer(surface)) {
-    return undefined;
-  }
-  // 菜单要把背后压实，模态更甚；两者的基准都是最厚的一档，再吃用户的厚度
-  // 偏移——调薄时这条降级路径也得跟着薄，否则设置在 26 以下只对自绘面生效。
-  return BLUR_STYLE_BY_INDEX[shiftedStyleIndex(4, thicknessOffset())];
-}
-
 // 框架容器面（菜单/弹窗）的 BlurStyle，**不看材质在不在**。
 //
-// 和 overlayBlur 的区别只有这一条，而依据来自官方《沉浸光感》最佳实践里
-// 「菜单栏适配沉浸光感」那段的原文写法：
-//
-//   promptAction.openMenu(node, { id }, MaterialUtil.getMaterialOptions<MenuOptions>(
-//     { mask: false, backgroundBlurStyle: BlurStyle.COMPONENT_THICK }) as MenuOptions)
-//
-// ——`backgroundBlurStyle` 是**基底、无条件给**，`systemMaterial` 由
-// getMaterialOptions 在 API≥26 且设备支持时**再叠上去**。两者不是互斥关系。
-// overlayBlur 在材质可用时返回 undefined（把观感整个让给材质）是我们自己的
-// 收紧，对材质**画得出来**的面成立，对画不出来的面就成了一块没有模糊的板。
-//
-// 档位仍然吃用户的厚度设置；用户把材质整个关掉时（materialOff）什么都不给。
+// 依据来自官方《沉浸光感》最佳实践里「菜单栏适配沉浸光感」的写法：
+// `backgroundBlurStyle` 是基底、无条件给，`systemMaterial` 由支持设备再叠上去。
+// 档位吃用户的厚度设置；用户把材质整个关掉时（materialOff）什么都不给。
 export function containerBlur(surface: OverlaySurface): BlurStyle | undefined {
   if (materialOff() || !frameworkContainer(surface)) {
     return undefined;

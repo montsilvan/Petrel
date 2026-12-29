@@ -3657,10 +3657,6 @@
       "value": "Attiva prima la posizione di sistema"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "L’attività in background richiede API 21 o successive"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Mantieni attive le attività di calcolo"
     },

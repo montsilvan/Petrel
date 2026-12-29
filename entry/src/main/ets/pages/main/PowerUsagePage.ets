@@ -31,7 +31,6 @@ import {
   setNumber
 } from '../../store/AppSettings';
 import { abilityAccessCtrl, common, Permissions } from '@kit.AbilityKit';
-import { supportsIndependentContinuousTasks } from '../../services/ContinuousTask';
 import { COLOR_PRIMARY, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY } from '../../util/theme';
 import { str } from '../../util/strings';
 import { LANGUAGE_EPOCH } from '../../util/appLanguage';
@@ -472,7 +471,6 @@ export struct PowerUsagePage {
   }
 
   private keepAliveStatusText(): string {
-    if (!supportsIndependentContinuousTasks()) { return str('power_keep_alive_requires_api21'); }
     if (this.keepAliveBusy) {
       return str('power_keep_alive_starting');
     }
@@ -502,7 +500,7 @@ export struct PowerUsagePage {
   }
 
   private async selectKeepAliveMode(mode: string): Promise<void> {
-    if (this.keepAliveBusy || mode === this.keepAliveMode || !supportsIndependentContinuousTasks()) { return; }
+    if (this.keepAliveBusy || mode === this.keepAliveMode) { return; }
     const revision = this.keepAlivePageRevision;
     this.keepAliveBusy = true;
     this.keepAliveHint = '';
@@ -557,7 +555,7 @@ export struct PowerUsagePage {
     .width('100%')
     .padding({ left: 18, right: 16, top: 10, bottom: 10 })
     .backgroundColor(this.keepAliveMode === mode ? '#0A007DFF' : Color.Transparent)
-    .enabled(!this.keepAliveBusy && supportsIndependentContinuousTasks() &&
+    .enabled(!this.keepAliveBusy &&
       (mode !== KEEP_ALIVE_TASK_KEEPING || this.taskKeepingAllowed))
     .onClick((): void => {
       this.selectKeepAliveMode(mode);
@@ -587,7 +585,7 @@ export struct PowerUsagePage {
       this.keepAliveOption(KEEP_ALIVE_OFF, str('power_keep_alive_mode_off'),
         str('power_keep_alive_mode_off_note'));
       this.keepAliveOption(KEEP_ALIVE_TASK_KEEPING, str('power_keep_alive_mode_task'),
-        !supportsIndependentContinuousTasks() || this.taskKeepingAllowed
+        this.taskKeepingAllowed
           ? str('power_keep_alive_mode_task_note') : str('power_keep_alive_unsupported'));
       this.keepAliveOption(KEEP_ALIVE_LOCATION, str('power_keep_alive_mode_location'),
         str('power_keep_alive_mode_location_note'));

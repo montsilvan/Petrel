@@ -1,5 +1,5 @@
 import { curves } from '@kit.ArkUI';
-import { appIconArtNoBackground, initialIconName, resolveIconName } from '../../util/appIconArt';
+import { appIconArtNoBackground, resolveIconName } from '../../util/appIconArt';
 import { KEY_POWER_ACTIVE, KEY_POWER_SMOOTH_TRANSITIONS } from '../../store/AppSettings';
 import { loginMotionEnabled } from './LoginUiParts';
 
@@ -26,16 +26,11 @@ export struct LoginHero {
 
   aboutToAppear(): void {
     this.disposed = false;
-    const name: string | undefined = initialIconName();
-    if (name === undefined) {
-      resolveIconName().then((resolved: string): void => {
-        if (!this.disposed) {
-          this.applyArt(appIconArtNoBackground(resolved));
-        }
-      });
-    } else {
-      this.applyArt(appIconArtNoBackground(name));
-    }
+    resolveIconName().then((resolved: string): void => {
+      if (!this.disposed) {
+        this.applyArt(appIconArtNoBackground(resolved));
+      }
+    });
   }
 
   aboutToDisappear(): void {

@@ -63,7 +63,6 @@ import { SharedPayload } from '../util/sharedContent';
 import { initA11yState } from '../util/a11yState';
 import { flushDiagLog, logE, logW } from '../util/log';
 import { ColorModeBaseline } from '../util/configChange';
-import { bumpMaterialEpoch } from '../util/overlayMaterial';
 import {
   applyWindowDecorButtonTheme, noteSystemTopAvoidHeight, refreshWindowTopMargin,
   setSystemBarsMainWindow, setWindowDecorImmersiveState
@@ -335,11 +334,6 @@ export default class EntryAbility extends UIAbility {
       return;
     }
     this.applyImmersiveStatusBar();
-    // HdsNavigation / HdsNavDestination / HdsTabs 从 API 26 起才支持高性能切换流程；
-    // 之前的版本要靠我们自己驱动它们的颜色属性——bump 材质 epoch 让壳层重挂一遍。
-    if (deviceInfo.sdkApiVersion < 26) {
-      bumpMaterialEpoch();
-    }
   }
 
   // 状态栏沉浸。
@@ -523,8 +517,8 @@ export default class EntryAbility extends UIAbility {
   private refreshScreenCorners(win: window.Window): void {
     try {
       const normalWindow: boolean = win.getWindowStatus() === window.WindowStatusType.FULL_SCREEN &&
-        (deviceInfo.sdkApiVersion < 22 || !win.isInFreeWindowMode());
-      if (!normalWindow || deviceInfo.sdkApiVersion < 23 || !canIUse('SystemCapability.Window.SessionManager')) {
+        !win.isInFreeWindowMode();
+      if (!normalWindow || !canIUse('SystemCapability.Window.SessionManager')) {
         this.publishScreenCorners(ZERO_SCREEN_CORNERS);
         return;
       }
@@ -553,8 +547,7 @@ export default class EntryAbility extends UIAbility {
       return;
     }
     try {
-      const isFree: boolean = deviceInfo.sdkApiVersion >= 22
-        ? win.isInFreeWindowMode() : (deviceInfo.deviceType === '2in1');
+      const isFree: boolean = win.isInFreeWindowMode();
       const status: number = Number(win.getWindowStatus());
       const immersive: boolean = shouldUseImmersiveWindowDecor(deviceInfo.deviceType, isFree, status);
       if (immersive) {
@@ -597,7 +590,7 @@ export default class EntryAbility extends UIAbility {
     try {
       const ui = win.getUIContext();
       const normalWindow = win.getWindowStatus() === window.WindowStatusType.FULL_SCREEN &&
-        (deviceInfo.sdkApiVersion < 22 || !win.isInFreeWindowMode());
+        !win.isInFreeWindowMode();
       if (normalWindow) {
         // 窗口布局完成后的密度可能与启动时不同。用当前窗口重新换算系统栏的像素高度。
         const bottomPx = win.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR).bottomRect.height;
@@ -850,16 +843,14 @@ export default class EntryAbility extends UIAbility {
         } catch (e) {
           logE(`subscribe windowTitleButtonRectChange failed: ${(e as Error).message}`);
         }
-        if (deviceInfo.sdkApiVersion >= 22) {
-          try {
-            loadedWin.on('freeWindowModeChange', (): void => {
-              this.refreshWindowDecor(loadedWin);
-              this.refreshWindowInsets(loadedWin, true);
-              this.refreshScreenCorners(loadedWin);
-            });
-          } catch (e) {
-            logE(`subscribe freeWindowModeChange failed: ${(e as Error).message}`);
-          }
+        try {
+          loadedWin.on('freeWindowModeChange', (): void => {
+            this.refreshWindowDecor(loadedWin);
+            this.refreshWindowInsets(loadedWin, true);
+            this.refreshScreenCorners(loadedWin);
+          });
+        } catch (e) {
+          logE(`subscribe freeWindowModeChange failed: ${(e as Error).message}`);
         }
       } catch (e) {
         logE(`applyWindowBackground after loadContent failed: ${(e as Error).message}`);
@@ -903,12 +894,10 @@ export default class EntryAbility extends UIAbility {
       } catch (_e) {
         // Ignore on devices without window decor support.
       }
-      if (deviceInfo.sdkApiVersion >= 22) {
-        try {
-          win.off('freeWindowModeChange');
-        } catch (_e) {
-          // Ignore on unsupported devices.
-        }
+      try {
+        win.off('freeWindowModeChange');
+      } catch (_e) {
+        // Ignore on unsupported devices.
       }
     } catch (e) {
       logE(`window listener teardown failed: ${(e as Error).message}`);

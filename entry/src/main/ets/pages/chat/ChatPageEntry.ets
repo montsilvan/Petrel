@@ -134,10 +134,8 @@ struct ChatPageChrome {
   }
 }
 
-// API 26+ 的 ReusableMessageBubble 全局复用池已上提到根宿主 MainScreenPoolHost
-// （见 Index.ets 中基于 globalReusePoolAvailable() 的双路径分发），避免每次 pop
-// 退场尾帧同步销毁本页复用池里的全部气泡；退出后按 chatPage${scope}_ 延迟异步驱逐。
-// 低版本设备（API 20~25）仍走默认复用池。
+// ReusableMessageBubble 全局复用池已上提到根宿主 MainScreenPoolHost（底线 API 26.0.0），
+// 避免每次 pop 退场尾帧同步销毁本页复用池里的全部气泡；退出后按 chatPage${scope}_ 延迟异步驱逐。
 @Builder
 export function ChatPageBuilder(): void {
   ChatPageChrome();

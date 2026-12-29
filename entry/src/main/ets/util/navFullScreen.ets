@@ -13,16 +13,7 @@
 //      ChatListPage 收左栏（Split + hideNavBar = 单栏）、MainScreen 收 dock / 侧边页签，
 //      右栏的 ChatPage 于是铺满窗口。
 //
-// 本文件只放纯判据，**不 import 任何 kit**：deviceInfo 是设备常量，宿主单测里
-// 读不到真值（和 diagLogHeader / tdDeviceParams 同一个理由）。真正去读版本号并
-// 挂属性的那层在 navFullScreenModifier.ets。
-
-// fullScreenOverlay 的起始版本。本应用底线是 6.0.0(20)，所以必须带闸。
-export const FULL_SCREEN_OVERLAY_API: number = 26;
-
-export function fullScreenOverlayWinsAt(apiVersion: number): boolean {
-  return apiVersion >= FULL_SCREEN_OVERLAY_API;
-}
+// 本文件只放纯判据，**不 import 任何 kit**，便于宿主单测直接校验。
 
 // 分栏且查看器开着 → 要收左栏和 dock，让页面内的查看器盖满窗口。
 // 单栏（手机）下 ChatPage 本来就占满窗口，恒返回 false——手机上什么都不动。

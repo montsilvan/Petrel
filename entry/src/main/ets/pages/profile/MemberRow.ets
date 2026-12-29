@@ -21,7 +21,7 @@ import { isRightClickContextTrigger } from '../../util/mouseInteraction';
 // 复用组件（2026-09-14）：成员列表改走 LazyForEach，大群滚动时行进出复用池。所以两个
 // 回调都只收 userId——回调跟着复用节点走，不能像原来那样攥着建它时的那个成员。
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct MemberRow {
   @Prop member: MemberItem;

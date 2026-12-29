@@ -261,7 +261,7 @@ export struct ChatTimelineHost {
     // 屏幕最顶/最底的边缘渐变虚化：通过 AttributeModifier 按需挂载到 List，
     // 关闭时完全不调用 linearGradientBlur，避免 Rosen 给整屏 List 挂 NeedFilter[true]。
     .attributeModifier(this.edgeBlur.bind(
-      this.edgeBlurRadius(), this.bandViewH, this.edgeBlurTopEnabled(), this.edgeBlurBottomEnabled()))
+      this.edgeBlurRadius(), this.bandViewH, this.edgeBlurTopActive(), this.edgeBlurBottomActive()))
     .onAreaChange((_old: Area, area: Area): void => {
       this.session.handleTimelineAreaChange(area);
       const h: number = Number(area.height);
@@ -415,9 +415,19 @@ export struct ChatTimelineHost {
     return edgeBlurPageBottomOn(edgeBlurSwitch.master, edgeBlurSwitch.bottom, edgeBlurSwitch.chatBottom);
   }
 
+  // 转场门控：进场滑入 600ms 内与退场 onWillHide 第 0 帧起彻底摘除 linearGradientBlur，
+  // 避免左右位移动画期间每帧触发整屏 TakeSnapshot 与多 Pass 高斯模糊合成。
+  private edgeBlurTopActive(): boolean {
+    return this.chromeGlassReady !== false && this.edgeBlurTopEnabled();
+  }
+
+  private edgeBlurBottomActive(): boolean {
+    return this.chromeGlassReady !== false && this.edgeBlurBottomEnabled();
+  }
+
   // 两侧都关时半径取 0：滤镜不参与渲染，不做离屏合成，也不做每帧背景采样。
   private edgeBlurRadius(): number {
-    return edgeBlurRadiusOf(this.edgeBlurTopEnabled() || this.edgeBlurBottomEnabled());
+    return edgeBlurRadiusOf(this.edgeBlurTopActive() || this.edgeBlurBottomActive());
   }
 
   build() {

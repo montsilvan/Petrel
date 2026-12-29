@@ -3657,10 +3657,6 @@
       "value": "Activez d’abord la localisation de l’appareil"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "L’activité en arrière-plan nécessite l’API 21 ou une version ultérieure"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Maintenir les tâches de calcul"
     },

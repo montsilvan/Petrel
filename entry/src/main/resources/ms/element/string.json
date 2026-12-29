@@ -3657,10 +3657,6 @@
       "value": "Hidupkan lokasi sistem dahulu"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "Aktiviti latar belakang memerlukan API 21 atau lebih baharu"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Kekalkan tugas pengiraan"
     },

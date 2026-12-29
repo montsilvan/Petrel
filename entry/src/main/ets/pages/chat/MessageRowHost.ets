@@ -30,35 +30,9 @@ export struct MessageRowHost {
   @Require @Param actions: MessageBubbleActions;
   @Require @Param reusePageScope: number;
 
-  // @ReusableV2 用 .reuse({ reuseId })（API 18 起）取代 V1 的 .reuseId()。
-  //
-  // ⚠️ 官方《复用选项》对 reuseId 有一条版本相关的行为差，调研没有覆盖到：
-  // 「在 API 版本 26.0.0 之前，当 reuseId 不是**显式返回字符串字面量**的回调
-  // 方法时，实际的复用标识 id 为该自定义组件的名称」。下面这个回调不是字面量，
-  // 所以在旧行为下会被降级成单一的 'ReusableMessageBubble'，CHAT_PAGE_REUSE_ID_LEVEL 的
-  // 分档静默失效、所有行共用一个池。
-  //
-  // 走的是哪一侧，看编译产物就知道——ets-loader 把它编成了运行时判断：
-  //   getReuseId: getUINativeModule().common.getApiTargetVersion() >= 26
-  //     ? () => rowReuseId(...) : () => "ReusableMessageBubble"
-  // 闸门是 **getApiTargetVersion()**，也就是 build-profile 里的 targetSdkVersion
-  // （本仓 "26.0.0"），不是 compatibleSdkVersion("6.0.0(20)")、也不是设备版本。
-  // 按这条推断分档是生效的，但这是读产物推出来的，**没上机验过**，列入待验清单。
-  //
-  // ⚠️ **别再试图用「低版本不走 .reuse()」绕开那段探测——试过了，绕不掉。**
-  // 2026-08-26 的编译实验（把 .reuse({ reuseId }) 整个删掉、只留裸的
-  // ReusableMessageBubble({...})，重新 assembleHap 再读产物）结果是：
-  //   getReuseId: getUINativeModule().common.getApiTargetVersion() >= 26
-  //     ? () => "ReusableMessageBubble" : () => "ReusableMessageBubble",
-  // 探测**照样生成**，两侧只是塌成了同一个组件名。也就是说这段代码是
-  // **@ReusableV2 子组件实例化**的产物，与 reuseId 是不是字符串字面量、与
-  // 有没有 .reuse() 都**无关**。同一次实验里 V1 的 @Reusable（ChatRow）产物
-  // 里一处都没有；当时全仓的这类探测只出现在 ChatPage 编译产物中。
-  //
-  // 结论：如果 getUINativeModule().common.getApiTargetVersion 在 API 20~25 的
-  // 运行时不存在，那是 **d949bde（P3 批 1 迁 @ReusableV2）** 带进来的风险，
-  // 不是 P5 的 .reuse() 带进来的；唯一的移除路径是退回 V1 @Reusable，那是
-  // 整轮回滚，不是一处旁路。低版本设备是否真的会炸只能上机确认。
+  // @ReusableV2 用 .reuse({ reuseId }) 传入动态复用桶 id。
+  // 底线与 targetSdkVersion 均为 API 26.0.0，非字面量 reuseId 回调原生生效，
+  // 不会降级为统一的 'ReusableMessageBubble'。
   //
   // 行的复用桶 id。**必须每次现算，不能跟着 prepared 一起缓存。**
   //

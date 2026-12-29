@@ -22,7 +22,6 @@
 // 《使用FaultLogExtensionAbility订阅事件》的"部分事件丢失"一节）。
 
 import { hiAppEvent } from '@kit.PerformanceAnalysisKit';
-import { deviceInfo } from '@kit.BasicServicesKit';
 import { common } from '@kit.AbilityKit';
 import { flushCrashUploads, ingestCrashParams, initCrashStore } from './crashRecordStore';
 import { logE } from '../util/log';
@@ -30,10 +29,6 @@ import { logE } from '../util/log';
 // 扩展进程里用的是 DELAYED 这个名字，两边必须一致。
 export const NORMAL_WATCHER: string = 'petrelgramCrashWatcher';
 export const DELAYED_WATCHER: string = 'petrelgramCrashWatcherDelayed';
-
-// 官方示例里这两个配置各有版本门槛，照它的写法用 sdkApiVersion 挡。
-const EVENT_CONFIG_API: number = 20;
-const EVENT_POLICY_API: number = 24;
 
 function paramsOf(groups: Array<hiAppEvent.AppEventGroup>): Array<Record<string, Object>> {
   const out: Array<Record<string, Object>> = [];
@@ -50,25 +45,21 @@ export function startCrashWatch(context: common.UIAbilityContext): void {
   initCrashStore(context.filesDir);
 
   // 崩溃日志规格：把日志截到 1MB，别让一次崩溃写出一个巨大的文件。
-  if (deviceInfo.sdkApiVersion >= EVENT_CONFIG_API) {
-    const config: Record<string, hiAppEvent.ParamType> = {
-      'log_file_cutoff_sz_bytes': 1024000,
-      'simplify_vma_printing': true
-    };
-    hiAppEvent.setEventConfig(hiAppEvent.event.APP_CRASH, config).catch((e: Error): void => {
-      logE(`crashReport.setEventConfig failed: ${e.message}`);
-    });
-  }
-  if (deviceInfo.sdkApiVersion >= EVENT_POLICY_API) {
-    // 页面切换轨迹：崩在哪个页面比堆栈更快指向复现路径，而它只含页面 URL，
-    // 不含任何用户内容。
-    const policy: hiAppEvent.EventPolicy = {
-      'appCrashPolicy': { 'pageSwitchLogEnable': true }
-    };
-    hiAppEvent.configEventPolicy(policy).catch((e: Error): void => {
-      logE(`crashReport.configEventPolicy failed: ${e.message}`);
-    });
-  }
+  const config: Record<string, hiAppEvent.ParamType> = {
+    'log_file_cutoff_sz_bytes': 1024000,
+    'simplify_vma_printing': true
+  };
+  hiAppEvent.setEventConfig(hiAppEvent.event.APP_CRASH, config).catch((e: Error): void => {
+    logE(`crashReport.setEventConfig failed: ${e.message}`);
+  });
+  // 页面切换轨迹：崩在哪个页面比堆栈更快指向复现路径，而它只含页面 URL，
+  // 不含任何用户内容。
+  const policy: hiAppEvent.EventPolicy = {
+    'appCrashPolicy': { 'pageSwitchLogEnable': true }
+  };
+  hiAppEvent.configEventPolicy(policy).catch((e: Error): void => {
+    logE(`crashReport.configEventPolicy failed: ${e.message}`);
+  });
 
   const filters: hiAppEvent.AppEventFilter[] =
     [{ domain: hiAppEvent.domain.OS, names: [hiAppEvent.event.APP_CRASH] }];

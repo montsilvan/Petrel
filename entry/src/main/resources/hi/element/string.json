@@ -3657,10 +3657,6 @@
       "value": "पहले डिवाइस की लोकेशन चालू करें"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "बैकग्राउंड गतिविधि के लिए API 21 या उससे नया संस्करण चाहिए"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "कम्प्यूटिंग कार्य जारी रखें"
     },

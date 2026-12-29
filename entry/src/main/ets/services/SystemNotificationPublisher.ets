@@ -1,4 +1,4 @@
-import { BusinessError, deviceInfo } from '@kit.BasicServicesKit';
+import { BusinessError } from '@kit.BasicServicesKit';
 import { notificationManager } from '@kit.NotificationKit';
 import { wantAgent } from '@kit.AbilityKit';
 import { NotificationPublisher, LocalNotice } from './NotificationService';
@@ -38,7 +38,7 @@ export class SystemNotificationPublisher implements NotificationPublisher {
     const legacy: Array<Promise<LocalNotice | null>> = [];
     for (const request of active) {
       const label = request.label ?? '';
-      if (label === '' && deviceInfo.sdkApiVersion >= 24) {
+      if (label === '') {
         if (this.isLegacyCandidate(request, groupName)) { legacy.push(this.legacyMessage(slotId, request)); }
         continue;
       }
@@ -121,7 +121,6 @@ export class SystemNotificationPublisher implements NotificationPublisher {
   }
 
   private async stillOwnsLegacy(notice: LocalNotice): Promise<boolean> {
-    if (deviceInfo.sdkApiVersion < 24) { return false; }
     try {
       const info = await notificationManager.getNotificationParameters(notice.id);
       return info.wantParameters?.['notifySlotId'] === notice.slotId &&

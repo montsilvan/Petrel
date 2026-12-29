@@ -3657,10 +3657,6 @@
       "value": "Aktiviere zuerst die Ortung des Geräts"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "Hintergrundaktivität erfordert API 21 oder höher"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Rechenaufgaben fortführen"
     },

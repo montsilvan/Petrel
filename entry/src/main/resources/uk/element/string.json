@@ -3657,10 +3657,6 @@
       "value": "Спочатку ввімкніть геолокацію пристрою"
     },
     {
-      "name": "power_keep_alive_requires_api21",
-      "value": "Для фонової роботи потрібна версія API 21 або новіша"
-    },
-    {
       "name": "power_keep_alive_current_task",
       "value": "Підтримка обчислювальних завдань"
     },

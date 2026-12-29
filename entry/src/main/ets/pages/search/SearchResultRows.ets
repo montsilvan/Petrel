@@ -21,7 +21,7 @@ function membershipLabel(joined: boolean | undefined): string {
 }
 
 // 会话 / 频道结果的一行。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct SearchChatRow {
   @Require @Prop query: string = '';
@@ -137,7 +137,7 @@ export struct SearchChatRow {
 }
 
 // 消息结果的一行。时间标签由页面算好传进来（页面持有「现在」的基准秒）。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct SearchMessageRow {
   @Require @Prop query: string = '';
@@ -265,7 +265,7 @@ export struct SearchMessageRow {
 }
 
 // 媒体 tab 宫格的一格。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct SearchMediaCell {
   @Prop thumbPath: string = '';
@@ -308,7 +308,7 @@ export struct SearchMediaCell {
 }
 
 // 应用（小程序机器人）结果的一行。「打开」键只是样式，点击在页面的 ListItem 上。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct SearchAppRow {
   @Require @Prop query: string = '';
@@ -395,7 +395,7 @@ export struct SearchAppRow {
 }
 
 // 搜索首页「常用联系人」横排的一格。点击和按压态在页面的 ListItem 上。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct SearchFrequentCell {
   @Prop chatId: number = 0;

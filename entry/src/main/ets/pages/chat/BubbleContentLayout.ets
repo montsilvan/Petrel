@@ -3,7 +3,6 @@ import { reactionAvatarCount, reactionAvatarWidth, reactionTotal } from '../../u
 import { REACTION_HEIGHT_VP, reactionCountGap } from '../../util/reactionPresentation';
 import { ReactionTransitions } from '../../util/reactionTransitions';
 import { TextMeasureCache, textMeasureEnvironment, sharedTextMeasurements } from '../../util/textMeasureCache';
-import { deviceInfo } from '@kit.BasicServicesKit';
 import { MessageEntry, ReactionInfo } from '../../store/MessageEntry';
 import { getAccentColorStore, getUserStore } from '../../tdkit/Globals';
 import { BubbleCornerCache, SenderAvatarSpec, SenderAvatarSpecCache } from '../../util/messageBubblePresentation';
@@ -28,7 +27,6 @@ import { DiceEndFrame } from './DiceEndFrame';
 import { MessageBubbleContext } from './MessageBubbleShell';
 import { MessageSenderAvatar } from './MessageSenderAvatar';
 
-let contentSharedMeasureSupported: boolean | undefined = undefined;
 const REACTORS_ARROW_PAD_H: number = 7;
 const REACTORS_ARROW_ICON_VP: number = 16;
 const REACTORS_ARROW_MARGIN_R: number = 4;
@@ -360,21 +358,14 @@ export struct BubbleContentLayout {
         };
         let scope: number = -1;
         let units: string = '';
-        // getId is API 22+. On API 20/21 or an unavailable context identity,
-        // retain the original per-component cache and native measurement path.
-        if (contentSharedMeasureSupported === undefined) {
-          contentSharedMeasureSupported = deviceInfo.sdkApiVersion >= 22;
-        }
-        if (contentSharedMeasureSupported) {
-          try {
-            const density: number = uiContext.vp2px(1);
-            const fontScale: number = uiContext.fp2px(1);
-            if (Number.isFinite(density) && density > 0 && Number.isFinite(fontScale) && fontScale > 0) {
-              units = `${density}:${fontScale}`;
-              scope = uiContext.getId();
-            }
-          } catch (e) { scope = -1; }
-        }
+        try {
+          const density: number = uiContext.vp2px(1);
+          const fontScale: number = uiContext.fp2px(1);
+          if (Number.isFinite(density) && density > 0 && Number.isFinite(fontScale) && fontScale > 0) {
+            units = `${density}:${fontScale}`;
+            scope = uiContext.getId();
+          }
+        } catch (e) { scope = -1; }
         const environment: string = `${textMeasureEnvironment.epoch}:${this.env.langEpoch}:${this.env.appearanceEpoch}:${units}`;
         return this.getUIContext().px2vp(sharedTextMeasurements.width(scope, environment, content, size, measure));
       });

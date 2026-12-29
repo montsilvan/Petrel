@@ -5,7 +5,7 @@ import { COLOR_ICON_SECONDARY } from '../../util/theme';
 // 每一格提前建好；现在 List 的一项是一行，走 LazyForEach，这个组件在滚动时进出复用池。
 //
 // 回调只收 messageId：它跟着复用节点走，不能攥着建它时的那一行数据。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct ProfileMediaRow {
   @Prop items: ProfileContentItem[] = [];

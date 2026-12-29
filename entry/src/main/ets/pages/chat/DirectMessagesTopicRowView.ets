@@ -24,7 +24,7 @@ function mediaSymbolOf(kind: string): Resource | undefined {
 }
 
 // V1 @Reusable row component (hosts V1 AvatarView & SearchHitText safely).
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct DirectMessagesTopicRowView {
   @Prop senderId: number = 0;

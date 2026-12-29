@@ -8,7 +8,7 @@ import { COLOR_PRIMARY, COLOR_TEXT_PRIMARY, COLOR_TEXT_SECONDARY } from '../../u
 // 点击挂在页面的 ListItem 上（闭包随行 key 重建）。复选框**只显示、不接收触摸**：带
 // onChange 的 Toggle 在 isOn 被程序改写时也会回调（FolderEditPage 原注释记过：渲染中
 // 重入、直到输入看门狗杀掉应用），而复用节点换数据正是一次程序改写。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 export struct FolderChatPickRow {
   @Prop chat: FolderChatSummary;

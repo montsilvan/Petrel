@@ -2579,7 +2579,7 @@ struct NewGroupPage {
   }
 }
 
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct NewGroupContactRow {
   @Prop contact: ContactItem;

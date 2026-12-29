@@ -518,7 +518,7 @@ struct BlockedUsersPage {
 }
 
 // 「添加屏蔽」选人面板的一行。复用组件；点击在页面的 ListItem 上。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct BlockPickerRow {
   @Prop user: PickerUser;
@@ -545,7 +545,7 @@ struct BlockPickerRow {
 }
 
 // 屏蔽名单的一行（原 BlockedUsersPage.row）。复用组件。
-@Reusable
+@Reusable({ memoryOptimizationStrategy: ReusableMemOptStrategy.ENABLE_AUTO_CACHE_OPTIMIZATION })
 @Component
 struct BlockedSenderRow {
   @Prop row: BlockedRow;
